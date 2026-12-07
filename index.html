@@ -273,6 +273,122 @@ button { cursor:pointer; }
   font-size:23px;
   color:var(--green);
 }
+  
+/* ROTATING WIND TURBINES */
+
+.turbine-scene {
+  height:145px;
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(#dff3e8,#b9dfc6);
+  display:flex;
+  justify-content:center;
+}
+
+.turbine-tower {
+  position:absolute;
+  bottom:0;
+  left:calc(50% - 5px);
+  width:10px;
+  height:91px;
+  background:linear-gradient(90deg,#aeb9b2,#fff,#aeb9b2);
+  clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);
+}
+
+.turbine-rotor {
+  position:absolute;
+  top:12px;
+  left:50%;
+  width:90px;
+  height:90px;
+  transform:translateX(-50%);
+  animation:windRotate 5s linear infinite;
+}
+
+.turbine-blade {
+  position:absolute;
+  left:40px;
+  top:0;
+  width:10px;
+  height:44px;
+  background:linear-gradient(90deg,#c6d1ca,#fff,#e5eee8);
+  border:1px solid #c1d0c5;
+  border-radius:100% 100% 20% 20%;
+  transform-origin:50% 45px;
+}
+
+.turbine-blade:nth-child(2) {
+  transform:rotate(120deg);
+}
+
+.turbine-blade:nth-child(3) {
+  transform:rotate(240deg);
+}
+
+.turbine-hub {
+  position:absolute;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  background:#087A45;
+  left:37.5px;
+  top:37.5px;
+  border:2px solid white;
+}
+
+@keyframes windRotate {
+  from { transform:translateX(-50%) rotate(0deg); }
+  to { transform:translateX(-50%) rotate(360deg); }
+}
+
+.product-info .daily-profit {
+  color:#087A45;
+  font-size:12px;
+  font-weight:800;
+  margin:8px 0;
+}
+
+.package-card {
+  background:white;
+  padding:15px;
+  border-radius:16px;
+  border:1px solid #E4EDE6;
+  box-shadow:0 3px 12px #163d2110;
+}
+
+.package-card h3 {
+  color:#03452D;
+  font-size:15px;
+  margin:0 0 9px;
+}
+
+.package-card .package-amount {
+  font-size:19px;
+  font-weight:800;
+  color:#087A45;
+}
+
+.package-card .package-profit {
+  margin:9px 0;
+  padding:9px;
+  border-radius:9px;
+  background:#EAF7EB;
+  color:#087A45;
+  font-size:12px;
+  font-weight:800;
+}
+
+.package-card button {
+  width:100%;
+  border:0;
+  padding:11px;
+  border-radius:10px;
+  color:white;
+  background:#087A45;
+  font-weight:800;
+  font-size:12px;
+}
+
 
 /* PRODUCTS */
 
@@ -586,16 +702,34 @@ button { cursor:pointer; }
 
   </section>
 
-  <!-- INVEST PAGE -->
-  <section id="invest" class="page">
-    <h2 class="section-title">Wind Turbine Shop</h2>
+  
+<!-- INVEST PAGE -->
+<section id="invest" class="page">
 
-    <div class="notice">
-      Browse ENERCON turbine models. Prices and availability must be confirmed with the supplier. Select a model to request a quotation.
-    </div>
+  <h2 class="section-title">Wind Turbine Shop</h2>
 
-    <div id="allProducts" class="product-grid"></div>
-  </section>
+  <div class="notice">
+    Explore our 10 ENERCON wind turbine models and available participation packages. Package amounts and proposed daily earnings are displayed below.
+  </div>
+
+  <h2 class="section-title">Our Wind Turbines</h2>
+
+  <div id="allProducts" class="product-grid"></div>
+
+  <h2 class="section-title" style="margin-top:25px">
+    Investment Packages
+  </h2>
+
+  <p class="muted">Choose a package to view its proposed daily earnings.</p>
+
+  <div id="packageProducts" class="product-grid"></div>
+
+  <div class="notice" style="margin-top:15px">
+    Daily figures are proposed at a 10% rate, not guaranteed returns. Actual payments must depend on verified project revenue and available funds. Purchases and earnings require a secure backend.
+  </div>
+
+</section>
+
 
   <!-- WALLET PAGE -->
   <section id="wallet" class="page">
@@ -855,35 +989,56 @@ function showPage(pageId,button) {
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
+
 /* TURBINE PRODUCTS */
 
 const turbines = [
-  {name:"E-175 EP5",type:"Onshore wind turbine"},
-  {name:"E-160 EP5",type:"Onshore wind turbine"},
-  {name:"E-147 EP5",type:"Onshore wind turbine"},
-  {name:"E-138 EP3",type:"Onshore wind turbine"},
-  {name:"E-126 EP3",type:"Onshore wind turbine"},
-  {name:"E-115 EP3",type:"Onshore wind turbine"},
-  {name:"E-101",type:"Onshore wind turbine"},
-  {name:"E-92",type:"Onshore wind turbine"},
-  {name:"E-82",type:"Onshore wind turbine"},
-  {name:"E-70",type:"Onshore wind turbine"}
+  {name:"E-175 EP5",type:"Onshore wind turbine",power:"High capacity"},
+  {name:"E-160 EP5",type:"Onshore wind turbine",power:"High capacity"},
+  {name:"E-147 EP5",type:"Onshore wind turbine",power:"High capacity"},
+  {name:"E-138 EP3",type:"Onshore wind turbine",power:"Onshore model"},
+  {name:"E-126 EP3",type:"Onshore wind turbine",power:"Onshore model"},
+  {name:"E-115 EP3",type:"Onshore wind turbine",power:"Onshore model"},
+  {name:"E-101",type:"Onshore wind turbine",power:"Onshore model"},
+  {name:"E-92",type:"Onshore wind turbine",power:"Onshore model"},
+  {name:"E-82",type:"Onshore wind turbine",power:"Onshore model"},
+  {name:"E-70",type:"Onshore wind turbine",power:"Onshore model"}
 ];
 
-const turbineImage =
-"https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=700&q=85";
+/* ROTATING TURBINE DESIGN */
+
+function turbineVisual() {
+  return `
+    <div class="turbine-scene">
+      <div class="turbine-tower"></div>
+      <div class="turbine-rotor">
+        <span class="turbine-blade"></span>
+        <span class="turbine-blade"></span>
+        <span class="turbine-blade"></span>
+        <span class="turbine-hub"></span>
+      </div>
+    </div>
+  `;
+}
+
+/* TURBINE PRODUCT CARDS */
 
 function productCard(turbine,index) {
   return `
     <article class="product">
-      <img src="${turbineImage}" alt="${turbine.name} wind turbine">
+
+      ${turbineVisual()}
+
       <div class="product-info">
         <h3>${turbine.name}</h3>
         <p>${turbine.type}</p>
-        <button onclick="requestQuote('${turbine.name}')">
-          Request Quote
+        <p>${turbine.power}</p>
+
+        <button onclick="viewPackages('${turbine.name}')">
+          View Packages
         </button>
       </div>
+
     </article>
   `;
 }
@@ -894,14 +1049,92 @@ document.getElementById("homeProducts").innerHTML =
 document.getElementById("allProducts").innerHTML =
   turbines.map(productCard).join("");
 
-/* PRODUCT REQUEST */
+/* INVESTMENT PACKAGES */
 
-function requestQuote(model) {
-  alert(
-    "You selected " + model +
-    ". Connect the supplier quotation and order system to continue."
-  );
+const packages = [
+  {amount:10000, profit:1000},
+  {amount:20000, profit:2000},
+  {amount:30000, profit:3000},
+  {amount:50000, profit:5000},
+  {amount:100000, profit:10000},
+  {amount:200000, profit:20000},
+  {amount:300000, profit:30000}
+];
+
+let selectedTurbine = "";
+
+function formatUGX(amount) {
+  return "UGX " + amount.toLocaleString("en-US");
 }
+
+function renderPackages() {
+
+  document.getElementById("packageProducts").innerHTML =
+    packages.map((item,index) => `
+      <article class="package-card">
+
+        <h3>ENERCON Package ${index + 1}</h3>
+
+        <div class="package-amount">
+          ${formatUGX(item.amount)}
+        </div>
+
+        <div class="package-profit">
+          Proposed daily earnings: ${formatUGX(item.profit)}
+        </div>
+
+        <p class="muted">
+          Proposed rate: 10% daily
+        </p>
+
+        <button onclick="purchasePackage(${index})">
+          Select Package
+        </button>
+
+      </article>
+    `).join("");
+}
+
+renderPackages();
+
+/* SELECT TURBINE */
+
+function viewPackages(model) {
+
+  selectedTurbine = model;
+
+  showPage("invest");
+
+  document.querySelector("#invest .section-title")
+    .scrollIntoView({behavior:"smooth",block:"start"});
+
+  alert("Selected turbine: " + model +
+    ". Choose an available package below.");
+}
+
+/* SELECT PACKAGE */
+
+function purchasePackage(index) {
+
+  const item = packages[index];
+
+  const model = selectedTurbine || "ENERCON Wind Turbine";
+
+  const confirmed = confirm(
+    "Selected: " + model +
+    "\nPackage: " + formatUGX(item.amount) +
+    "\nProposed daily earnings: " + formatUGX(item.profit) +
+    "\n\nThis is a selection preview. No money will be deducted."
+  );
+
+  if(confirmed) {
+    alert(
+      "Package selection recorded for this preview only. " +
+      "Connect the secure payment and investment backend before accepting purchases."
+    );
+  }
+}
+
 
 /* DEMO FORM VALIDATION */
 
