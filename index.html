@@ -1,0 +1,964 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENERCON | Wind Energy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+  --green:#087A45;
+  --dark:#03452D;
+  --lime:#A8E63D;
+  --gold:#F5AD19;
+  --bg:#F3F8F4;
+  --white:#FFFFFF;
+  --text:#15251D;
+  --muted:#718078;
+  --border:#E4EDE6;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+
+button,input,select {
+  font:inherit;
+}
+
+button { cursor:pointer; }
+
+.app {
+  width:100%;
+  max-width:500px;
+  min-height:100vh;
+  margin:auto;
+  background:var(--bg);
+  padding-bottom:90px;
+  overflow:hidden;
+}
+
+/* HEADER */
+
+.header {
+  background:white;
+  padding:17px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.brand-icon {
+  width:43px;
+  height:43px;
+  border-radius:14px;
+  background:var(--green);
+  color:white;
+  display:grid;
+  place-items:center;
+  font-size:23px;
+}
+
+.brand-name {
+  font-size:21px;
+  font-weight:800;
+  color:var(--dark);
+  letter-spacing:-1px;
+}
+
+.brand-sub {
+  font-size:10px;
+  color:var(--muted);
+}
+
+.header-actions {
+  display:flex;
+  align-items:center;
+  gap:17px;
+  color:var(--dark);
+  font-size:20px;
+}
+
+.avatar {
+  width:37px;
+  height:37px;
+  border-radius:50%;
+  background:#DCEFE2;
+  display:grid;
+  place-items:center;
+  color:var(--green);
+}
+
+/* HERO */
+
+.hero {
+  margin:0;
+  min-height:190px;
+  padding:27px 20px;
+  color:white;
+  background:
+    linear-gradient(90deg,rgba(0,55,34,.92),rgba(0,80,48,.35)),
+    url("https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1200&q=85");
+  background-position:center;
+  background-size:cover;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.hero small {
+  color:#D5F7A6;
+  font-weight:700;
+  letter-spacing:1px;
+}
+
+.hero h1 {
+  font-size:29px;
+  line-height:1.15;
+  margin:10px 0;
+  max-width:290px;
+}
+
+.hero p {
+  font-size:13px;
+  margin:0;
+  color:#E9F6ED;
+}
+
+/* CONTENT */
+
+.page {
+  display:none;
+  padding:17px;
+}
+
+.page.active { display:block; }
+
+.section-title {
+  font-size:18px;
+  font-weight:800;
+  margin:4px 0 14px;
+  color:var(--dark);
+}
+
+.muted {
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* BALANCE */
+
+.balance-card {
+  background:linear-gradient(125deg,#087A45,#03452D);
+  color:white;
+  border-radius:22px;
+  padding:19px;
+  margin-top:-2px;
+  box-shadow:0 9px 22px #087a4525;
+}
+
+.balance-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:13px;
+}
+
+.balance-amount {
+  font-size:29px;
+  font-weight:800;
+  margin:9px 0 17px;
+}
+
+.balance-actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.action-btn {
+  border:0;
+  padding:13px 8px;
+  border-radius:13px;
+  font-weight:700;
+  background:white;
+  color:var(--green);
+}
+
+.action-btn.gold {
+  background:var(--gold);
+  color:#302000;
+}
+
+/* STATISTICS */
+
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:11px;
+  margin:17px 0;
+}
+
+.stat {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:15px;
+  box-shadow:0 3px 12px #163d2110;
+}
+
+.stat-icon {
+  width:37px;
+  height:37px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:#E7F5E9;
+  color:var(--green);
+  font-size:19px;
+  margin-bottom:10px;
+}
+
+.stat strong {
+  display:block;
+  font-size:19px;
+  margin-top:5px;
+}
+
+.stat span {
+  color:var(--muted);
+  font-size:11px;
+}
+
+/* QUICK LINKS */
+
+.quick-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:14px 0 20px;
+}
+
+.quick {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:15px;
+  min-height:85px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  color:var(--dark);
+  font-size:11px;
+  font-weight:700;
+}
+
+.quick i {
+  font-size:23px;
+  color:var(--green);
+}
+
+/* PRODUCTS */
+
+.product-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.product {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  overflow:hidden;
+  box-shadow:0 3px 12px #163d2110;
+}
+
+.product img {
+  width:100%;
+  height:125px;
+  object-fit:cover;
+  display:block;
+}
+
+.product-info {
+  padding:11px;
+}
+
+.product h3 {
+  font-size:13px;
+  margin:0 0 5px;
+  color:var(--dark);
+}
+
+.product p {
+  font-size:11px;
+  color:var(--muted);
+  margin:0 0 10px;
+}
+
+.product button {
+  width:100%;
+  padding:10px 5px;
+  background:var(--green);
+  border:0;
+  border-radius:10px;
+  color:white;
+  font-weight:700;
+  font-size:11px;
+}
+
+/* GENERAL CARDS */
+
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:17px;
+  margin-bottom:13px;
+}
+
+.card h3 {
+  margin:0 0 12px;
+  color:var(--dark);
+  font-size:15px;
+}
+
+.form-group {
+  margin-bottom:14px;
+}
+
+.form-group label {
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:7px;
+}
+
+.form-group input,
+.form-group select {
+  width:100%;
+  padding:13px;
+  border:1px solid #DCE7DE;
+  background:#FAFCFA;
+  border-radius:11px;
+  outline:none;
+}
+
+.primary-btn {
+  width:100%;
+  border:0;
+  background:var(--green);
+  color:white;
+  padding:14px;
+  border-radius:12px;
+  font-weight:800;
+}
+
+.gold-btn {
+  background:var(--gold);
+  color:#302000;
+}
+
+.row-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+
+.row-item:last-child { border-bottom:0; }
+
+.row-icon {
+  width:37px;
+  height:37px;
+  border-radius:12px;
+  background:#E7F5E9;
+  color:var(--green);
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+
+.empty {
+  text-align:center;
+  color:var(--muted);
+  padding:25px 10px;
+  font-size:13px;
+}
+
+.empty i {
+  font-size:30px;
+  color:#A9C7B2;
+  display:block;
+  margin-bottom:10px;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:500px;
+  height:75px;
+  background:#03452D;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  align-items:center;
+  z-index:100;
+  border-radius:19px 19px 0 0;
+  box-shadow:0 -5px 20px #003d241c;
+}
+
+.nav-btn {
+  border:0;
+  background:none;
+  color:#C7DED0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  font-size:10px;
+  font-weight:600;
+  height:100%;
+}
+
+.nav-btn i { font-size:21px; }
+
+.nav-btn.active {
+  color:var(--lime);
+}
+
+.notice {
+  background:#FFF7DF;
+  color:#755515;
+  border:1px solid #F3E5B8;
+  border-radius:12px;
+  padding:12px;
+  font-size:11px;
+  line-height:1.5;
+  margin-bottom:14px;
+}
+
+@media(min-width:501px) {
+  body { padding-bottom:20px; }
+  .app { box-shadow:0 0 30px #00000012; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-wind"></i></div>
+      <div>
+        <div class="brand-name">ENERCON</div>
+        <div class="brand-sub">WIND ENERGY PLATFORM</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <i class="fa-regular fa-bell"></i>
+      <div class="avatar"><i class="fa-solid fa-user"></i></div>
+    </div>
+  </header>
+
+  <!-- HOME PAGE -->
+  <section id="home" class="page active" style="padding-top:0">
+
+    <div class="hero">
+      <small>ENERCON RENEWABLE ENERGY</small>
+      <h1>Powering a Greener Future</h1>
+      <p>Clean energy. A better tomorrow.</p>
+    </div>
+
+    <div class="balance-card">
+      <div class="balance-top">
+        <span><i class="fa-solid fa-wallet"></i> My Account Balance</span>
+        <i class="fa-regular fa-eye"></i>
+      </div>
+
+      <div class="balance-amount">UGX 0</div>
+
+      <div class="balance-actions">
+        <button class="action-btn" onclick="showPage('deposit')">
+          <i class="fa-solid fa-arrow-down"></i> Deposit
+        </button>
+        <button class="action-btn gold" onclick="showPage('withdraw')">
+          <i class="fa-solid fa-arrow-up"></i> Withdraw
+        </button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-icon"><i class="fa-solid fa-wind"></i></div>
+        <span>My Purchases</span>
+        <strong>0</strong>
+      </div>
+
+      <div class="stat">
+        <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <span>Total Investment</span>
+        <strong>UGX 0</strong>
+      </div>
+
+      <div class="stat">
+        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+        <span>Team Members</span>
+        <strong>0</strong>
+      </div>
+
+      <div class="stat">
+        <div class="stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <span>Transactions</span>
+        <strong>0</strong>
+      </div>
+    </div>
+
+    <h2 class="section-title">Quick Services</h2>
+
+    <div class="quick-grid">
+      <button class="quick" onclick="showPage('team')">
+        <i class="fa-solid fa-users"></i>My Team
+      </button>
+
+      <button class="quick" onclick="showPage('purchases')">
+        <i class="fa-solid fa-cart-shopping"></i>My Purchases
+      </button>
+
+      <button class="quick" onclick="showPage('history')">
+        <i class="fa-solid fa-clock-rotate-left"></i>History
+      </button>
+
+      <button class="quick" onclick="showPage('account')">
+        <i class="fa-solid fa-user"></i>My Account
+      </button>
+
+      <button class="quick" onclick="showPage('support')">
+        <i class="fa-solid fa-headset"></i>Support
+      </button>
+
+      <button class="quick" onclick="showPage('invest')">
+        <i class="fa-solid fa-wind"></i>Wind Turbines
+      </button>
+    </div>
+
+    <h2 class="section-title">Wind Turbine Products</h2>
+    <p class="muted">Explore our 10 turbine models.</p>
+
+    <div id="homeProducts" class="product-grid"></div>
+
+    <h2 class="section-title" style="margin-top:22px">Recent Transactions</h2>
+    <div class="card">
+      <div class="empty">
+        <i class="fa-solid fa-receipt"></i>
+        No transactions yet.
+      </div>
+    </div>
+
+  </section>
+
+  <!-- INVEST PAGE -->
+  <section id="invest" class="page">
+    <h2 class="section-title">Wind Turbine Shop</h2>
+
+    <div class="notice">
+      Browse ENERCON turbine models. Prices and availability must be confirmed with the supplier. Select a model to request a quotation.
+    </div>
+
+    <div id="allProducts" class="product-grid"></div>
+  </section>
+
+  <!-- WALLET PAGE -->
+  <section id="wallet" class="page">
+    <h2 class="section-title">My Wallet</h2>
+
+    <div class="balance-card">
+      <div class="balance-top">Available Balance</div>
+      <div class="balance-amount">UGX 0</div>
+      <div class="balance-actions">
+        <button class="action-btn" onclick="showPage('deposit')">Deposit</button>
+        <button class="action-btn gold" onclick="showPage('withdraw')">Withdraw</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:17px">
+      <h3>Wallet Activity</h3>
+      <div class="empty">
+        <i class="fa-solid fa-wallet"></i>
+        Your wallet activity will appear here after connecting your account.
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE PAGE -->
+  <section id="profile" class="page">
+    <h2 class="section-title">My Profile</h2>
+
+    <div class="card" style="text-align:center">
+      <div class="avatar" style="margin:auto;width:70px;height:70px;font-size:28px">
+        <i class="fa-solid fa-user"></i>
+      </div>
+      <h3 style="margin-top:12px">My Account</h3>
+      <p class="muted">Member profile</p>
+    </div>
+
+    <div class="card">
+      <div class="row-item"><span>Full Name</span><strong>Not connected</strong></div>
+      <div class="row-item"><span>Email Address</span><strong>Not connected</strong></div>
+      <div class="row-item"><span>Phone Number</span><strong>Not connected</strong></div>
+      <div class="row-item"><span>Member ID</span><strong>Not assigned</strong></div>
+    </div>
+
+    <button class="primary-btn" onclick="showPage('account')">Account Details</button>
+  </section>
+
+  <!-- DEPOSIT PAGE -->
+  <section id="deposit" class="page">
+    <h2 class="section-title">Make a Deposit</h2>
+
+    <div class="card">
+      <div class="form-group">
+        <label>Deposit Amount (UGX)</label>
+        <input id="depositAmount" type="number" min="1" placeholder="Enter amount">
+      </div>
+
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select id="depositMethod">
+          <option value="">Select payment method</option>
+          <option>MTN Mobile Money</option>
+          <option>Airtel Money</option>
+          <option>Bank Transfer</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Transaction Reference</label>
+        <input id="depositReference" placeholder="Enter payment reference">
+      </div>
+
+      <button class="primary-btn" onclick="submitDeposit()">
+        Submit Deposit Request
+      </button>
+    </div>
+
+    <div class="notice">
+      This is a front-end demonstration. Connect a verified payment and database system before accepting deposits.
+    </div>
+  </section>
+
+  <!-- WITHDRAW PAGE -->
+  <section id="withdraw" class="page">
+    <h2 class="section-title">Request Withdrawal</h2>
+
+    <div class="card">
+      <div class="form-group">
+        <label>Withdrawal Amount (UGX)</label>
+        <input id="withdrawAmount" type="number" min="1" placeholder="Enter amount">
+      </div>
+
+      <div class="form-group">
+        <label>Mobile Money Number</label>
+        <input id="withdrawPhone" type="tel" placeholder="+256...">
+      </div>
+
+      <div class="form-group">
+        <label>Network</label>
+        <select id="withdrawMethod">
+          <option value="">Select network</option>
+          <option>MTN Mobile Money</option>
+          <option>Airtel Money</option>
+        </select>
+      </div>
+
+      <button class="primary-btn gold-btn" onclick="submitWithdrawal()">
+        Submit Withdrawal Request
+      </button>
+    </div>
+
+    <div class="notice">
+      Withdrawal requests will not be processed until a secure backend and authorized payment process are connected.
+    </div>
+  </section>
+
+  <!-- TEAM PAGE -->
+  <section id="team" class="page">
+    <h2 class="section-title">My Team</h2>
+
+    <div class="card">
+      <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+      <h3>Team Members</h3>
+      <strong style="font-size:25px">0</strong>
+      <p class="muted">Your registered team members will appear here.</p>
+    </div>
+
+    <div class="card">
+      <h3>My Referral Link</h3>
+      <input id="referralLink" value="Your referral link will appear here" readonly style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px">
+      <button class="primary-btn" style="margin-top:12px" onclick="copyReferral()">
+        Copy Referral Link
+      </button>
+    </div>
+  </section>
+
+  <!-- PURCHASES PAGE -->
+  <section id="purchases" class="page">
+    <h2 class="section-title">My Purchases</h2>
+    <div class="card">
+      <div class="empty">
+        <i class="fa-solid fa-cart-shopping"></i>
+        You have no purchases yet.
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY PAGE -->
+  <section id="history" class="page">
+    <h2 class="section-title">Transaction History</h2>
+    <div class="card">
+      <div class="empty">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        No transactions to display.
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT PAGE -->
+  <section id="account" class="page">
+    <h2 class="section-title">Account Settings</h2>
+
+    <div class="card">
+      <h3>Personal Information</h3>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input placeholder="Enter your full name">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="Enter email address">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+256">
+      </div>
+      <button class="primary-btn" onclick="alert('Connect your account database to save profile changes.')">
+        Save Profile
+      </button>
+    </div>
+  </section>
+
+  <!-- SUPPORT PAGE -->
+  <section id="support" class="page">
+    <h2 class="section-title">Customer Support</h2>
+
+    <div class="card">
+      <div class="stat-icon"><i class="fa-solid fa-headset"></i></div>
+      <h3>How can we help?</h3>
+      <p class="muted">Contact our support team for assistance with turbine products and your account.</p>
+      <div class="form-group">
+        <label>Your Message</label>
+        <input id="supportMessage" placeholder="Write your message">
+      </div>
+      <button class="primary-btn" onclick="sendSupport()">Send Message</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showPage('home',this)">
+    <i class="fa-solid fa-house"></i>
+    Home
+  </button>
+
+  <button class="nav-btn" onclick="showPage('invest',this)">
+    <i class="fa-solid fa-wind"></i>
+    Invest
+  </button>
+
+  <button class="nav-btn" onclick="showPage('wallet',this)">
+    <i class="fa-solid fa-wallet"></i>
+    Wallet
+  </button>
+
+  <button class="nav-btn" onclick="showPage('profile',this)">
+    <i class="fa-solid fa-user"></i>
+    Profile
+  </button>
+</nav>
+
+<script>
+
+/* NAVIGATION */
+
+function showPage(pageId,button) {
+  document.querySelectorAll('.page').forEach(page => {
+    page.classList.remove('active');
+  });
+
+  const page = document.getElementById(pageId);
+
+  if(page) {
+    page.classList.add('active');
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  if(button) {
+    button.classList.add('active');
+  } else {
+    const navMap = {
+      home:0,
+      invest:1,
+      wallet:2,
+      profile:3
+    };
+
+    if(navMap[pageId] !== undefined) {
+      document.querySelectorAll('.nav-btn')[navMap[pageId]]
+        .classList.add('active');
+    }
+  }
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* TURBINE PRODUCTS */
+
+const turbines = [
+  {name:"E-175 EP5",type:"Onshore wind turbine"},
+  {name:"E-160 EP5",type:"Onshore wind turbine"},
+  {name:"E-147 EP5",type:"Onshore wind turbine"},
+  {name:"E-138 EP3",type:"Onshore wind turbine"},
+  {name:"E-126 EP3",type:"Onshore wind turbine"},
+  {name:"E-115 EP3",type:"Onshore wind turbine"},
+  {name:"E-101",type:"Onshore wind turbine"},
+  {name:"E-92",type:"Onshore wind turbine"},
+  {name:"E-82",type:"Onshore wind turbine"},
+  {name:"E-70",type:"Onshore wind turbine"}
+];
+
+const turbineImage =
+"https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=700&q=85";
+
+function productCard(turbine,index) {
+  return `
+    <article class="product">
+      <img src="${turbineImage}" alt="${turbine.name} wind turbine">
+      <div class="product-info">
+        <h3>${turbine.name}</h3>
+        <p>${turbine.type}</p>
+        <button onclick="requestQuote('${turbine.name}')">
+          Request Quote
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+document.getElementById("homeProducts").innerHTML =
+  turbines.slice(0,4).map(productCard).join("");
+
+document.getElementById("allProducts").innerHTML =
+  turbines.map(productCard).join("");
+
+/* PRODUCT REQUEST */
+
+function requestQuote(model) {
+  alert(
+    "You selected " + model +
+    ". Connect the supplier quotation and order system to continue."
+  );
+}
+
+/* DEMO FORM VALIDATION */
+
+function submitDeposit() {
+  const amount = Number(document.getElementById("depositAmount").value);
+  const method = document.getElementById("depositMethod").value;
+  const reference = document.getElementById("depositReference").value.trim();
+
+  if(!amount || amount <= 0 || !method || !reference) {
+    alert("Please complete all deposit details.");
+    return;
+  }
+
+  alert("Deposit form validated. A secure backend and payment verification are required before submission.");
+}
+
+function submitWithdrawal() {
+  const amount = Number(document.getElementById("withdrawAmount").value);
+  const phone = document.getElementById("withdrawPhone").value.trim();
+  const method = document.getElementById("withdrawMethod").value;
+
+  if(!amount || amount <= 0 || !phone || !method) {
+    alert("Please complete all withdrawal details.");
+    return;
+  }
+
+  alert("Withdrawal form validated. Connect the secure withdrawal backend before processing.");
+}
+
+/* REFERRAL */
+
+function copyReferral() {
+  const link = document.getElementById("referralLink").value;
+
+  if(link === "Your referral link will appear here") {
+    alert("Your personal referral link will appear after account setup.");
+    return;
+  }
+
+  navigator.clipboard.writeText(link)
+    .then(() => alert("Referral link copied."));
+}
+
+/* SUPPORT */
+
+function sendSupport() {
+  const message = document.getElementById("supportMessage").value.trim();
+
+  if(!message) {
+    alert("Please write your message.");
+    return;
+  }
+
+  alert("Connect a support service to send your message.");
+}
+
+</script>
+
+</body>
+</html>
