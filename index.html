@@ -1535,47 +1535,63 @@ function showPage(pageId,button){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-/* PACKAGE DATA */
 
-const packages=[
-  {name:"Starter Package",amount:10000},
-  {name:"Basic Package",amount:20000},
-  {name:"Standard Package",amount:30000},
-  {name:"Pro Package",amount:50000},
-  {name:"Premium Package",amount:100000},
-  {name:"Business Package",amount:200000},
-  {name:"Enterprise Package",amount:300000}
+/* BEV TUK PACKAGE DATA */
+
+const packages = [
+  {name:"Starter Package", amount:10000, profit:1000, days:30},
+  {name:"Basic Package", amount:20000, profit:2000, days:30},
+  {name:"Standard Package", amount:30000, profit:3000, days:30},
+  {name:"Pro Package", amount:50000, profit:5000, days:30},
+  {name:"Premium Package", amount:100000, profit:10000, days:30},
+  {name:"Business Package", amount:200000, profit:20000, days:30},
+  {name:"Enterprise Package", amount:300000, profit:30000, days:30}
 ];
 
 function formatUGX(amount){
-  return "UGX "+Number(amount).toLocaleString("en-US");
+  return "UGX " + Number(amount).toLocaleString("en-US");
 }
 
 function renderPackages(){
 
-  const container=document.getElementById("packageList");
+  const container = document.getElementById("packageList");
 
-  container.innerHTML=packages.map((item,index)=>`
+  container.innerHTML = packages.map((item,index) => `
 
-    <div class="card">
+    <div class="card" style="padding:0;overflow:hidden;">
 
-      <h3 style="color:var(--dark)">
-        ${item.name}
-      </h3>
+      <img
+        src="bev-tuk.jpg"
+        alt="Electric BEV TUK"
+        style="width:100%;height:190px;object-fit:cover;"
+      >
 
-      <div class="big-number">
-        ${formatUGX(item.amount)}
+      <div style="padding:16px;">
+
+        <h3 style="color:var(--dark);margin-top:0;">
+          ${item.name}
+        </h3>
+
+        <div style="font-size:21px;font-weight:900;color:var(--green);">
+          ${formatUGX(item.amount)}
+        </div>
+
+        <div class="notice">
+          <strong>Daily projected profit:</strong>
+          ${formatUGX(item.profit)}
+          <br>
+          <strong>Duration:</strong> ${item.days} days
+          <br>
+          <strong>Total projected profit:</strong>
+          ${formatUGX(item.profit * item.days)}
+        </div>
+
+        <button class="primary-btn"
+          onclick="selectPackage(${index})">
+          Buy Now
+        </button>
+
       </div>
-
-      <p class="muted">
-        BEV TUK package ${index+1}
-      </p>
-
-      <button class="primary-btn"
-        onclick="selectPackage(${index})">
-        View Package
-      </button>
-
     </div>
 
   `).join("");
@@ -1585,21 +1601,16 @@ renderPackages();
 
 function selectPackage(index){
 
-  const item=packages[index];
+  const item = packages[index];
 
-  document.getElementById("selectedProduct").textContent=
-    item.name+" — "+formatUGX(item.amount);
-
-  document.getElementById("purchaseModal").classList.add("show");
-}
-
-function selectProduct(name){
-
-  document.getElementById("selectedProduct").textContent=
-    "Selected product: "+name;
+  document.getElementById("selectedProduct").textContent =
+    item.name + " | Price: " + formatUGX(item.amount) +
+    " | Daily projected profit: " + formatUGX(item.profit) +
+    " | Duration: " + item.days + " days";
 
   document.getElementById("purchaseModal").classList.add("show");
 }
+
 
 function closeModal(){
   document.getElementById("purchaseModal").classList.remove("show");
