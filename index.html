@@ -420,6 +420,61 @@ cursor:pointer;
   font-weight:900;
   margin-top:12px;
 }
+  
+/* BEV TUK GAME RULES POPUP */
+.rules-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:rgba(0,0,0,.88);
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.rules-modal{
+  width:100%;
+  max-width:430px;
+  max-height:88vh;
+  overflow-y:auto;
+  background:linear-gradient(145deg,#182A46,#091629);
+  border:1px solid #36D9F5;
+  border-radius:20px;
+  padding:23px 19px;
+  box-shadow:0 15px 50px #000B;
+}
+.rules-modal h2{
+  text-align:center;
+  color:#36D9F5;
+  font-size:22px;
+  margin-bottom:7px;
+}
+.rules-modal .rules-subtitle{
+  text-align:center;
+  color:#91A4BD;
+  font-size:12px;
+  margin-bottom:18px;
+}
+.rules-modal ol{
+  padding-left:21px;
+  color:#D5E2F2;
+}
+.rules-modal li{
+  font-size:13px;
+  line-height:1.7;
+  margin-bottom:13px;
+}
+.rules-warning{
+  background:#26364A;
+  border:1px solid #A8E63D66;
+  border-radius:12px;
+  padding:13px;
+  color:#B8F56A;
+  font-size:12px;
+  line-height:1.7;
+  margin-top:14px;
+}
+
 
 
 </style>
@@ -887,6 +942,59 @@ Minimum withdrawal is UGX 5,000. Requests are subject to administrator review an
 </button>
 
 </nav>
+  
+<!-- BEV TUK RULES POPUP -->
+<div id="rulesOverlay" class="rules-overlay">
+
+  <div class="rules-modal">
+
+    <h2>BEV TUK</h2>
+    <p class="rules-subtitle">RULES OF THE GAME</p>
+
+    <ol>
+      <li>
+        <strong>Minimum Deposit:</strong>
+        Deposit at least UGX 10,000 once to activate your account, subject to admin approval.
+      </li>
+
+      <li>
+        <strong>Hourly Collections:</strong>
+        The displayed calculation is UGX 500 per hour for each UGX 10,000 in approved deposits, subject to verified available funds.
+      </li>
+
+      <li>
+        <strong>Timer:</strong>
+        Your timer continues while your account remains eligible.
+      </li>
+
+      <li>
+        <strong>Collect:</strong>
+        When an hour is completed, tap COLLECT to collect eligible outstanding hours.
+      </li>
+
+      <li>
+        <strong>Referral Commission:</strong>
+        Earn a 25% commission on qualifying approved deposits, subject to referral terms and verified funds.
+      </li>
+
+      <li>
+        <strong>Withdrawals:</strong>
+        Withdrawal requests follow the platform's approved withdrawal rules and administrator review.
+      </li>
+    </ol>
+
+    <div class="rules-warning">
+      Important: Earnings and commissions are not guaranteed.
+      Payments depend on verified available funds.
+    </div>
+
+    <button class="primary" onclick="closeRulesPopup()">
+      I UNDERSTAND
+    </button>
+
+  </div>
+</div>
+
 
 <script>
 // ==================================
@@ -1071,6 +1179,27 @@ async function copyPaymentNumber(number){
 function loginEmail(phone){
   return "bev" + normalizePhone(phone) + "@accounts.bevtuk.com";
 }
+  
+// ==================================
+// BEV TUK GAME RULES
+// ==================================
+
+function openRulesPopup(){
+
+  if(localStorage.getItem("bev_tuk_rules_accepted")==="yes"){
+    return;
+  }
+
+  document.getElementById("rulesOverlay").style.display="flex";
+}
+
+function closeRulesPopup(){
+
+  localStorage.setItem("bev_tuk_rules_accepted","yes");
+
+  document.getElementById("rulesOverlay").style.display="none";
+}
+
 
 function showMessage(id,message,isError=false){
   const element=document.getElementById(id);
@@ -1405,7 +1534,9 @@ async function loadMember(){
 await loadWithdrawals();
 await checkWhatsAppGroupAccess();
 
-  showPage("dashboard");
+    showPage("dashboard");
+
+  openRulesPopup();
 }
   
 
