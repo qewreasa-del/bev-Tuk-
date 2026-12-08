@@ -1305,7 +1305,7 @@ async function loadMember(){
     .from("deposits")
     .select("amount")
     .eq("user_id",user.id)
-    .eq("status","approved");
+    .ilike("status","approved");
 
   if(error){
     console.error("Deposit calculation error:",error.message);
