@@ -359,6 +359,68 @@ cursor:pointer;
   color:#31E6A0;
   font-weight:900;
 }
+  
+/* WHATSAPP SUPPORT */
+.whatsapp-card{
+  background:linear-gradient(145deg,#12352F,#0B1B2B);
+  border:1px solid #23865B;
+  border-radius:19px;
+  padding:19px;
+  margin:16px 0;
+}
+.whatsapp-card h3{
+  color:#55E6A0;
+}
+.whatsapp-contact{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:13px;
+  background:#091629;
+  border:1px solid #294765;
+  border-radius:12px;
+  margin:10px 0;
+}
+.whatsapp-contact strong{
+  display:block;
+  color:#F4F8FF;
+  font-size:13px;
+}
+.whatsapp-contact small{
+  color:#91A4BD;
+}
+.whatsapp-link{
+  display:inline-block;
+  background:#25D366;
+  color:#062417;
+  text-decoration:none;
+  font-size:11px;
+  font-weight:900;
+  padding:11px 13px;
+  border-radius:9px;
+  white-space:nowrap;
+}
+.group-locked{
+  background:#26364A;
+  color:#AABBD0;
+  padding:13px;
+  border-radius:11px;
+  font-size:12px;
+  line-height:1.6;
+}
+.group-join{
+  display:block;
+  text-align:center;
+  background:linear-gradient(100deg,#A8E63D,#38E6A0);
+  color:#071B18;
+  padding:15px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:900;
+  margin-top:12px;
+}
+
 
 </style>
 </head>
@@ -478,6 +540,54 @@ Stay active, keep growing, and enjoy every milestone with BEV TUK. Your progress
 </p>
 
 </div>
+  
+<!-- WHATSAPP SUPPORT AND GROUP -->
+<div class="whatsapp-card">
+
+<h3>BEV TUK WhatsApp Support</h3>
+<p style="font-size:12px;color:#B9D0E0;margin-bottom:13px">
+Need assistance? Contact our support team directly.
+</p>
+
+<div class="whatsapp-contact">
+<div>
+<strong>Receptionist A</strong>
+<small>Customer Support</small>
+</div>
+<a class="whatsapp-link"
+href="https://wa.me/256789429532"
+target="_blank">CHAT NOW</a>
+</div>
+
+<div class="whatsapp-contact">
+<div>
+<strong>Receptionist B</strong>
+<small>Manager</small>
+</div>
+<a class="whatsapp-link"
+href="https://wa.me/256790725820"
+target="_blank">CHAT NOW</a>
+</div>
+
+<div style="border-top:1px solid #294765;margin-top:17px;padding-top:16px">
+
+<h3>BEV TUK Official Group</h3>
+
+<div id="groupLocked" class="group-locked">
+🔒 Group access is available only to members with at least one approved deposit.
+</div>
+
+<a id="groupJoinButton"
+class="group-join"
+href="https://chat.whatsapp.com/HFogCHX6PWC98ndiPbh9Pg?s=cl&p=a&iam=2"
+target="_blank"
+style="display:none">
+JOIN OFFICIAL GROUP
+</a>
+
+</div>
+</div>
+
 
 <div class="action-grid">
 <button class="deposit" onclick="showPage('deposit',this)">＋ DEPOSIT</button>
@@ -1292,7 +1402,8 @@ async function loadMember(){
   }
 
   await loadDeposits();
-  await loadWithdrawals();
+await loadWithdrawals();
+await checkWhatsAppGroupAccess();
 
   showPage("dashboard");
 }
@@ -1828,6 +1939,50 @@ async function loadDeposits(){
     </div>
   `).join("");
 }
+  
+// ==================================
+// WHATSAPP GROUP ACCESS
+// ==================================
+
+async function checkWhatsAppGroupAccess(){
+
+  const locked=document.getElementById("groupLocked");
+  const join=document.getElementById("groupJoinButton");
+
+  locked.style.display="block";
+  join.style.display="none";
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user)return;
+
+  const {data,error}=await db
+    .from("deposits")
+    .select("id")
+    .eq("user_id",user.id)
+    .eq("status","approved")
+    .limit(1)
+    .maybeSingle();
+
+  if(error){
+    console.error("Group access check:",error.message);
+    locked.textContent=
+      "Unable to verify your deposit. Please try again later.";
+    return;
+  }
+
+  if(data){
+
+    locked.style.display="none";
+    join.style.display="block";
+
+  }else{
+
+    locked.textContent=
+      "🔒 Make at least one approved deposit to unlock the official WhatsApp group.";
+  }
+}
+
 
 // ==================================
 // SUBMIT WITHDRAWAL
