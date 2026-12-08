@@ -1297,48 +1297,38 @@ async function loadMember(){
   showPage("dashboard");
 }
   
+
 async function loadHourlyCollectionReference(startedAt){
 
-  const {data:{user}} = await db.auth.getUser();
+  const {data:{user}}=await db.auth.getUser();
   if(!user || !startedAt)return;
 
-  const amountDisplay =
-    document.getElementById("collectionAmount");
+  const amountDisplay=document.getElementById("collectionAmount");
+  const note=document.getElementById("collectionRateNote");
+  const button=document.getElementById("collectBtn");
 
-  const note =
-    document.getElementById("collectionRateNote");
+  const start=new Date(startedAt).getTime();
 
-  const button =
-    document.getElementById("collectBtn");
+  const [depositResult,transactionResult]=await Promise.all([
 
-  const start = new Date(startedAt).getTime();
+    db.from("deposits")
+      .select("amount,reviewed_at,created_at")
+      .eq("user_id",user.id)
+      .eq("status","approved"),
 
-  const [depositResult, transactionResult] =
-    await Promise.all([
+    db.from("bev_wallet_transactions")
+      .select("collection_hour")
+      .eq("user_id",user.id)
+      .eq("transaction_type","hourly_collection")
+      .not("collection_hour","is",null)
 
-      db.from("deposits")
-        .select("amount,reviewed_at,created_at")
-        .eq("user_id",user.id)
-        .eq("status","approved"),
-
-      db.from("bev_wallet_transactions")
-        .select("collection_hour")
-        .eq("user_id",user.id)
-        .eq("transaction_type","hourly_collection")
-        .not("collection_hour","is",null)
-
-    ]);
+  ]);
 
   if(depositResult.error || transactionResult.error){
-
     amountDisplay.textContent="Unavailable";
     note.textContent="Unable to verify collections";
     button.disabled=true;
-
-    console.error(
-      depositResult.error || transactionResult.error
-    );
-
+    console.error(depositResult.error || transactionResult.error);
     return;
   }
 
@@ -1348,13 +1338,11 @@ async function loadHourlyCollectionReference(startedAt){
     (Date.now()-start)/3600000
   );
 
-  collectedHours=new Set(
+  collectedPeriods=new Set(
     (transactionResult.data||[]).map(row=>{
-
-      const period=new Date(row.collection_hour).getTime();
-
-      return Math.round((period-start)/3600000);
-
+      return Math.round(
+        (new Date(row.collection_hour).getTime()-start)/3600000
+      );
     })
   );
 
@@ -1363,35 +1351,32 @@ async function loadHourlyCollectionReference(startedAt){
 
   for(let hour=1;hour<=completedHours;hour++){
 
-    if(collectedHours.has(hour))continue;
+    if(collectedPeriods.has(hour))continue;
 
     const period=start+(hour*3600000);
 
-    const eligibleDeposits=deposits.reduce(
-      (sum,d)=>{
+    const eligibleDeposits=deposits.reduce((sum,d)=>{
 
-        const approvedAt=new Date(
-          d.reviewed_at||d.created_at
-        ).getTime();
+      const approvedAt=new Date(
+        d.reviewed_at||d.created_at
+      ).getTime();
 
-        return approvedAt<=period
-          ?sum+Number(d.amount)
-          :sum;
+      return approvedAt<=period
+        ?sum+Number(d.amount)
+        :sum;
 
-      },0
-    );
+    },0);
 
     if(eligibleDeposits<10000)continue;
 
-    const hourlyAmount=
-      Math.round(eligibleDeposits*0.05*100)/100;
+    totalAmount+=Math.round(
+      eligibleDeposits*0.05*100
+    )/100;
 
-    totalAmount+=hourlyAmount;
     pendingHours++;
   }
 
   outstandingCollectionHours=pendingHours;
-
   outstandingCollectionAmount=totalAmount;
 
   amountDisplay.textContent=
@@ -1400,38 +1385,22 @@ async function loadHourlyCollectionReference(startedAt){
   if(pendingHours>0){
 
     note.textContent=
-      pendingHours+
-      " completed hour(s) waiting for collection";
+      pendingHours+" completed hour(s) waiting for collection";
 
     button.textContent=
-      "COLLECT ALL · UGX "+
-      totalAmount.toLocaleString();
+      "COLLECT ALL · UGX "+totalAmount.toLocaleString();
 
     button.disabled=collectionLoading;
 
   }else{
 
-    note.textContent=
-      "No outstanding completed collections";
-
+    note.textContent="No outstanding completed collections";
     button.textContent="COLLECT";
-
     button.disabled=true;
-  }
 
+  }
 }
 
-
-  // Reference calculation: UGX 500 per UGX 10,000
-  const hourlyReference=approvedTotal*0.05;
-
-  amountDisplay.textContent=
-    "UGX "+hourlyReference.toLocaleString();
-
-  note.textContent=
-    "Based on approved deposits of UGX "+
-    approvedTotal.toLocaleString();
-  }
 
 async function refreshProfile(){
 
@@ -1628,59 +1597,47 @@ async function suspendMember(memberId,suspend){
   await loadAdminData();
 }
 
+
 // ==================================
 // HOURLY COLLECTION TIMER
 // ==================================
 
-
 async function stopAccountTimer(){
 
   if(timerInterval)clearInterval(timerInterval);
-  if(previewRefreshInterval)clearInterval(previewRefreshInterval);
+  if(collectionPreviewInterval)clearInterval(collectionPreviewInterval);
 
   timerInterval=null;
-  previewRefreshInterval=null;
+  collectionPreviewInterval=null;
 
-  collectedHours=new Set();
-
+  collectedPeriods=new Set();
   outstandingCollectionHours=0;
   outstandingCollectionAmount=0;
 
   document.getElementById("timer").textContent="60:00";
-
-  document.querySelector(".timer-label").textContent=
-    "TIME LEFT";
+  document.querySelector(".timer-label").textContent="TIME LEFT";
 
   document.getElementById("timerStatus").textContent=
     "Timer locked. Awaiting verified admin approval.";
 
-  document.getElementById("collectionAmount").textContent=
-    "UGX 0";
-
+  document.getElementById("collectionAmount").textContent="UGX 0";
   document.getElementById("collectionRateNote").textContent=
     "Waiting for approved deposit";
 
   const button=document.getElementById("collectBtn");
-
   button.disabled=true;
   button.textContent="COLLECT";
 
-  const ring=document.getElementById("timerRing");
-
-  if(ring){
-    ring.style.strokeDashoffset="534.07";
-  }
+  document.getElementById("timerRing").style.strokeDashoffset="534.07";
 }
-
-
 
 async function startAccountTimer(startedAt){
 
   if(timerInterval)clearInterval(timerInterval);
-  if(previewRefreshInterval)clearInterval(previewRefreshInterval);
+  if(collectionPreviewInterval)clearInterval(collectionPreviewInterval);
 
   timerInterval=null;
-  previewRefreshInterval=null;
+  collectionPreviewInterval=null;
 
   const start=new Date(startedAt).getTime();
 
@@ -1719,16 +1676,12 @@ async function startAccountTimer(startedAt){
         " completed eligible hours are waiting. Collect them together.";
 
       button.disabled=
-        collectionLoading ||
-        outstandingCollectionAmount<=0;
+        collectionLoading || outstandingCollectionAmount<=0;
 
     }else{
 
-      const nextPeriod=
-        start+((completedHours+1)*3600000);
-
+      const nextPeriod=start+((completedHours+1)*3600000);
       const remainingMs=Math.max(0,nextPeriod-now);
-
       const remaining=Math.ceil(remainingMs/1000);
 
       const mins=Math.floor(remaining/60);
@@ -1738,8 +1691,7 @@ async function startAccountTimer(startedAt){
         String(mins).padStart(2,"0")+":"+
         String(secs).padStart(2,"0");
 
-      document.querySelector(".timer-label").textContent=
-        "TIME LEFT";
+      document.querySelector(".timer-label").textContent="TIME LEFT";
 
       const progress=1-(remainingMs/3600000);
 
@@ -1757,78 +1709,14 @@ async function startAccountTimer(startedAt){
 
   timerInterval=setInterval(render,1000);
 
-  // Refresh accumulated collections every 30 seconds
-  previewRefreshInterval=setInterval(async()=>{
+  collectionPreviewInterval=setInterval(async()=>{
 
     await loadHourlyCollectionReference(startedAt);
     render();
 
   },30000);
-
 }
 
-
-  function render(){
-
-    const now=Date.now();
-    const completedHours=Math.floor((now-start)/3600000);
-
-    let nextMissing=null;
-
-    for(let n=1;n<=completedHours;n++){
-
-      const period=start+(n*3600000);
-
-      if(!collectedPeriods.has(period)){
-        nextMissing=period;
-        break;
-      }
-    }
-
-    const button=document.getElementById("collectBtn");
-    const ring=document.getElementById("timerRing");
-
-    if(nextMissing!==null){
-
-      document.getElementById("timer").textContent="00:00";
-
-      // Full circle means the hourly period has elapsed
-      ring.style.strokeDashoffset="0";
-
-      document.getElementById("timerStatus").textContent=
-        "Hourly period reached. Check collection eligibility.";
-
-      button.disabled=collectionLoading;
-
-    }else{
-
-      const nextPeriod=start+((completedHours+1)*3600000);
-      const remainingMs=Math.max(0,nextPeriod-now);
-      const remaining=Math.ceil(remainingMs/1000);
-
-      const mins=Math.floor(remaining/60);
-      const secs=remaining%60;
-
-      document.getElementById("timer").textContent=
-        String(mins).padStart(2,"0")+":"+
-        String(secs).padStart(2,"0");
-
-      const progress=1-(remainingMs/3600000);
-      const circumference=534.07;
-
-      ring.style.strokeDashoffset=
-        circumference*(1-progress);
-
-      document.getElementById("timerStatus").textContent=
-        "Account active. Waiting for the next hourly period.";
-
-      button.disabled=true;
-    }
-  }
-
-  render();
-  timerInterval=setInterval(render,1000);
-}
 
 // ==================================
 // SUBMIT DEPOSIT
