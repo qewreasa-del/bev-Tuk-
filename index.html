@@ -307,7 +307,9 @@ The displayed rate is illustrative, not guaranteed income. No payout or collecti
 <div class="card">
 <h3>Deposit Request</h3>
 
-<input id="depositAmount" type="number" min="10000" placeholder="Amount (minimum UGX 10,000)">
+<input id="depositAmount" type="number"
+min="10000" max="50000" step="1000"
+placeholder="Deposit UGX 10,000 - 50,000">
 
 <select id="depositMethod">
 <option value="">Select payment method</option>
@@ -1306,11 +1308,12 @@ async function submitDeposit(){
   const button=document.getElementById("depositButton");
 
   if(
-    !Number.isFinite(amount) ||
-    amount<10000 ||
-    !method ||
-    !phone ||
-    !reference
+  !Number.isFinite(amount) ||
+  amount<10000 ||
+  amount>50000 ||
+  !method ||
+  !phone ||
+  !reference
   ){
     showMessage(
       "depositMessage",
