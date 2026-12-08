@@ -250,6 +250,24 @@ The displayed rate is illustrative, not guaranteed income. No payout or collecti
       <p class="empty">Loading deposits...</p>
     </div>
   </div>
+  
+<div class="card">
+  <h3>Withdrawal Requests</h3>
+  <div class="stats">
+    <div class="stat">
+      <span>Pending Withdrawals</span>
+      <strong id="adminWithdrawalPending">0</strong>
+    </div>
+    <div class="stat">
+      <span>Total Requests</span>
+      <strong id="adminWithdrawalTotal">0</strong>
+    </div>
+  </div>
+  <div id="adminWithdrawalList" style="margin-top:15px">
+    <p class="empty">Loading withdrawal requests...</p>
+  </div>
+</div>
+
 
   <div class="card">
     <h3>Registered Members</h3>
@@ -387,6 +405,7 @@ async function checkAdminAccess(){
   return isAdmin;
 }
 
+
 async function loadAdminData(){
   const isAdmin = await checkAdminAccess();
 
@@ -396,50 +415,106 @@ async function loadAdminData(){
     return;
   }
 
-  const [membersResult,depositsResult] = await Promise.all([
-    db.from("profiles").select("id,username,phone,is_active"),
-    db.from("deposits")
-      .select("id,user_id,amount,payment_method,transaction_reference,status,created_at")
-      .order("created_at",{ascending:false})
-  ]);
+  const [membersResult,depositsResult,withdrawalsResult] =
+    await Promise.all([
+      db.from("profiles")
+        .select("id,username,phone,is_active,is_suspended,suspension_reason"),
+      db.from("deposits")
+        .select("id,user_id,amount,payment_method,transaction_reference,status,created_at")
+        .order("created_at",{ascending:false}),
+      db.from("withdrawals")
+        .select("id,user_id,amount,payment_method,payout_phone,status,created_at")
+        .order("created_at",{ascending:false})
+    ]);
 
-  if(membersResult.error || depositsResult.error){
-    alert("Could not load admin data. Please check database permissions.");
+  if(membersResult.error || depositsResult.error ||
+     withdrawalsResult.error){
+    alert("Could not load admin data. Check database permissions.");
     return;
   }
 
-  const members = membersResult.data || [];
-  const deposits = depositsResult.data || [];
-  const pending = deposits.filter(d=>d.status==="pending");
+  const members=membersResult.data || [];
+  const deposits=depositsResult.data || [];
+  const withdrawals=withdrawalsResult.data || [];
+
+  const pending=deposits.filter(d=>d.status==="pending");
+  const pendingWithdrawals=
+    withdrawals.filter(w=>w.status==="pending");
 
   document.getElementById("adminMembers").textContent=members.length;
   document.getElementById("adminPending").textContent=pending.length;
+
+  document.getElementById("adminWithdrawalPending").textContent=
+    pendingWithdrawals.length;
+
+  document.getElementById("adminWithdrawalTotal").textContent=
+    withdrawals.length;
 
   document.getElementById("adminDepositList").innerHTML =
     pending.length ? pending.map(d=>`
       <div class="history-item">
         <div>
           <strong>UGX ${Number(d.amount).toLocaleString()}</strong><br>
-          <small>${escapeHTML(d.payment_method)} · ${escapeHTML(d.transaction_reference)}</small>
+          <small>${escapeHTML(d.payment_method)} ·
+          ${escapeHTML(d.transaction_reference)}</small>
         </div>
         <div>
-          <button class="primary" onclick="reviewDeposit('${d.id}','approved')">APPROVE</button>
-          <button class="secondary" onclick="reviewDeposit('${d.id}','rejected')">REJECT</button>
+          <button class="primary"
+            onclick="reviewDeposit('${d.id}','approved')">APPROVE</button>
+          <button class="secondary"
+            onclick="reviewDeposit('${d.id}','rejected')">REJECT</button>
         </div>
       </div>
     `).join("") : '<p class="empty">No pending deposits.</p>';
+
+  document.getElementById("adminWithdrawalList").innerHTML =
+    withdrawals.length ? withdrawals.map(w=>`
+      <div class="history-item">
+        <div>
+          <strong>UGX ${Number(w.amount).toLocaleString()}</strong><br>
+          <small>${escapeHTML(w.payment_method)} ·
+          ${escapeHTML(w.payout_phone)}</small><br>
+          <small>Status: ${escapeHTML(w.status)}</small>
+        </div>
+        <div>
+          ${w.status==="pending" ? `
+            <button class="primary"
+              onclick="reviewWithdrawal('${w.id}','approved')">APPROVE</button>
+            <button class="secondary"
+              onclick="reviewWithdrawal('${w.id}','rejected')">REJECT</button>
+          ` : ""}
+          ${w.status==="approved" ? `
+            <button class="primary"
+              onclick="reviewWithdrawal('${w.id}','paid')">MARK PAID</button>
+          ` : ""}
+        </div>
+      </div>
+    `).join("") : '<p class="empty">No withdrawal requests yet.</p>';
 
   document.getElementById("adminMemberList").innerHTML =
     members.length ? members.map(m=>`
       <div class="history-item">
         <div>
           <strong>${escapeHTML(m.username || "Member")}</strong><br>
-          <small>${escapeHTML(m.phone || "")}</small>
+          <small>${escapeHTML(m.phone || "")}</small><br>
+          <small>${m.is_suspended ? "SUSPENDED" :
+            m.is_active ? "ACTIVE" : "NOT ACTIVE"}</small>
+          ${m.is_suspended && m.suspension_reason ?
+            `<br><small>Reason: ${escapeHTML(m.suspension_reason)}</small>` : ""}
         </div>
-        <strong>${m.is_active ? "Active" : "Not Active"}</strong>
+        <div>
+          ${m.is_suspended ? `
+            <button class="primary"
+              onclick="suspendMember('${m.id}',false)">REACTIVATE</button>
+          ` : `
+            <button class="secondary"
+              onclick="suspendMember('${m.id}',true)">SUSPEND</button>
+          `}
+        </div>
       </div>
     `).join("") : '<p class="empty">No members found.</p>';
 }
+
 
 
 async function loadMember(){
@@ -452,27 +527,42 @@ async function loadMember(){
   document.getElementById("headerStatus").textContent="● MEMBER ACCOUNT";
 
   await checkAdminAccess();
-  await refreshProfile();
-  await loadDeposits();
-  showPage("dashboard");
-}
 
-async function refreshProfile(){
-  const {data:{user}}=await db.auth.getUser();
-  if(!user)return;
+const profileLoaded=await refreshProfile();
 
-  const {data,error}=await db.from("profiles")
-    .select("username,phone,is_active,activation_started_at")
-    .eq("id",user.id).single();
-
-if(error){
-  showMessage("timerStatus","Database error: "+error.message+" | Code: "+error.code);
-  console.error("Profile loading error:",error);
+if(profileLoaded===false){
+  await db.auth.signOut();
   return;
 }
 
+await loadDeposits();
+showPage("dashboard");
+
+
+async function refreshProfile(){
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)return false;
+
+  const {data,error}=await db.from("profiles")
+    .select("username,phone,is_active,activation_started_at,is_suspended,suspension_reason")
+    .eq("id",user.id).single();
+
+  if(error){
+    showMessage("timerStatus","Database error: "+error.message+" | Code: "+error.code);
+    console.error("Profile loading error:",error);
+    return false;
+  }
+
+  if(data.is_suspended){
+    alert("Your BEV TUK account is suspended. Reason: "+
+      (data.suspension_reason || "Please contact support."));
+    return false;
+  }
+
   currentProfile=data;
-  document.getElementById("accountStatus").textContent=data.is_active?"Active":"Not Active";
+
+  document.getElementById("accountStatus").textContent=
+    data.is_active?"Active":"Not Active";
 
   if(data.is_active && data.activation_started_at){
     document.getElementById("depositStatus").textContent="Approved";
@@ -481,7 +571,10 @@ if(error){
     document.getElementById("depositStatus").textContent="Pending / None";
     stopAccountTimer();
   }
+
+  return true;
 }
+
   
 async function reviewDeposit(depositId,decision){
   if(!["approved","rejected"].includes(decision)) return;
@@ -524,6 +617,82 @@ async function reviewDeposit(depositId,decision){
   await refreshProfile();
   await loadDeposits();
 }
+  
+async function reviewWithdrawal(id,decision){
+  if(!["approved","rejected","paid"].includes(decision)) return;
+
+  const isPaid=decision==="paid";
+  const message=isPaid
+    ? "Confirm that you have actually sent this withdrawal payment?"
+    : "Are you sure you want to "+decision+" this withdrawal?";
+
+  if(!confirm(message)) return;
+
+  const {data:{user}}=await db.auth.getUser();
+  if(!user) return alert("Please log in again.");
+
+  const {data:admin,error:adminError}=await db.from("admin_users")
+    .select("user_id").eq("user_id",user.id).maybeSingle();
+
+  if(adminError || !admin) return alert("Administrator access required.");
+
+  const requiredStatus=isPaid?"approved":"pending";
+
+  const {error}=await db.from("withdrawals")
+    .update({
+      status:decision,
+      reviewed_at:new Date().toISOString()
+    })
+    .eq("id",id)
+    .eq("status",requiredStatus);
+
+  if(error){
+    alert("Could not update withdrawal: "+error.message);
+    return;
+  }
+
+  alert("Withdrawal marked "+decision+".");
+  await loadAdminData();
+}
+
+async function suspendMember(memberId,suspend){
+  const {data:{user}}=await db.auth.getUser();
+  if(!user) return alert("Please log in again.");
+
+  if(memberId===user.id){
+    return alert("You cannot suspend your own administrator account.");
+  }
+
+  const {data:admin,error:adminError}=await db.from("admin_users")
+    .select("user_id").eq("user_id",user.id).maybeSingle();
+
+  if(adminError || !admin) return alert("Administrator access required.");
+
+  let reason=null;
+
+  if(suspend){
+    reason=prompt("Enter the reason for suspending this member:");
+    if(reason===null) return;
+    if(!reason.trim()) return alert("Please enter a reason.");
+  }
+
+  const {error}=await db.from("profiles")
+    .update({
+      is_suspended:suspend,
+      suspension_reason:suspend?reason.trim():null,
+      suspended_at:suspend?new Date().toISOString():null
+    })
+    .eq("id",memberId);
+
+  if(error){
+    alert("Could not update member: "+error.message);
+    return;
+  }
+
+  alert(suspend?"Member suspended.":"Member reactivated.");
+  await loadAdminData();
+}
+
 
 
 function stopAccountTimer(){
