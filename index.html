@@ -299,6 +299,67 @@ cursor:pointer;
 .timer{font-size:39px}
 .balance{font-size:28px}
 }
+  
+.payment-card{
+  background:linear-gradient(145deg,#142C43,#0A1729);
+  border:1px solid #294765;
+  border-radius:17px;
+  padding:17px;
+  margin:14px 0;
+}
+.payment-card.mtn{border-left:4px solid #31E6A0}
+.payment-card.airtel{border-left:4px solid #36D9F5}
+.payment-type{
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1px;
+  margin-bottom:10px;
+}
+.payment-name{
+  font-size:14px;
+  color:#F4F8FF;
+  font-weight:800;
+}
+.payment-number{
+  font-size:25px;
+  font-weight:900;
+  margin:10px 0;
+}
+.mtn .payment-number{color:#31E6A0}
+.airtel .payment-number{color:#36D9F5}
+.copy-payment{
+  background:#203650;
+  color:#F4F8FF;
+  padding:11px;
+  margin-top:5px;
+}
+.instruction-box{
+  background:#091629;
+  border:1px solid #294765;
+  border-radius:15px;
+  padding:16px;
+  margin:15px 0;
+}
+.instruction-item{
+  display:flex;
+  gap:12px;
+  margin:13px 0;
+  color:#D5E2F2;
+  font-size:13px;
+  line-height:1.6;
+}
+.instruction-number{
+  min-width:25px;
+  height:25px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  background:#163D43;
+  color:#31E6A0;
+  font-weight:900;
+}
+
 </style>
 </head>
 
@@ -425,16 +486,68 @@ The displayed amount is illustrative, not guaranteed income. Actual collection a
 
 </section>
 
+
 <!-- DEPOSIT -->
 <section id="deposit" class="page">
 
 <div class="welcome">
 <h2>Deposit</h2>
-<p>Submit your payment for admin verification</p>
+<p>Choose your payment method and submit your deposit</p>
 </div>
 
 <div class="card">
-<h3>Deposit Request</h3>
+<h3>Available Payment Methods</h3>
+
+<div class="payment-card mtn">
+<div class="payment-type" style="color:#31E6A0">
+MTN MOBILE MONEY
+</div>
+<div class="payment-name">DINA NASIGUZA</div>
+<div class="payment-number">0783 865487</div>
+<button class="copy-payment"
+onclick="copyPaymentNumber('0783865487')">
+COPY MTN NUMBER
+</button>
+</div>
+
+<div class="payment-card airtel">
+<div class="payment-type" style="color:#36D9F5">
+AIRTEL MONEY
+</div>
+<div class="payment-name">JACKLINE TUGUMISIRIZE</div>
+<div class="payment-number">0707 972328</div>
+<button class="copy-payment"
+onclick="copyPaymentNumber('0707972328')">
+COPY AIRTEL NUMBER
+</button>
+</div>
+</div>
+
+<div class="card">
+<h3>Payment Instructions</h3>
+
+<div class="instruction-box">
+
+<div class="instruction-item">
+<div class="instruction-number">1</div>
+<div>Send your deposit to the correct payment number above.</div>
+</div>
+
+<div class="instruction-item">
+<div class="instruction-number">2</div>
+<div>Enter your transaction ID and sender phone number in the deposit form.</div>
+</div>
+
+<div class="instruction-item">
+<div class="instruction-number">3</div>
+<div>Submit and wait for admin verification.</div>
+</div>
+
+</div>
+</div>
+
+<div class="card">
+<h3>Submit Deposit Request</h3>
 
 <input id="depositAmount" type="number"
 min="10000" max="50000" step="1000"
@@ -446,19 +559,28 @@ placeholder="Deposit UGX 10,000 - 50,000">
 <option value="Airtel">Airtel Money</option>
 </select>
 
-<input id="depositPhone" type="tel" placeholder="Sender phone number">
-<input id="depositReference" placeholder="Transaction ID">
+<input id="depositPhone" type="tel"
+placeholder="Your sender phone number">
 
-<button class="primary" id="depositButton" onclick="submitDeposit()">SUBMIT DEPOSIT</button>
+<input id="depositReference"
+placeholder="Transaction ID">
+
+<button class="primary" id="depositButton"
+onclick="submitDeposit()">
+SUBMIT DEPOSIT
+</button>
 
 <div class="message" id="depositMessage"></div>
 
 <p class="notice">
-Your request will remain pending until an administrator verifies the payment. Submitting a request does not activate your timer.
+Minimum deposit UGX 10,000. Maximum deposit UGX 50,000.
+Your timer activates only after admin approval.
 </p>
+
 </div>
 
 </section>
+
 
 <!-- WITHDRAWAL -->
 <section id="withdraw" class="page">
@@ -822,6 +944,16 @@ async function loadWalletBalance(){
 function normalizePhone(phone){
   return phone.replace(/\D/g,"");
 }
+  
+async function copyPaymentNumber(number){
+  try{
+    await navigator.clipboard.writeText(number);
+    alert("Payment number copied successfully!");
+  }catch(error){
+    alert("Please copy manually: "+number);
+  }
+}
+
 
 function loginEmail(phone){
   return "bev" + normalizePhone(phone) + "@accounts.bevtuk.com";
