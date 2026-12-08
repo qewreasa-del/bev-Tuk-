@@ -1,1 +1,1593 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEV TUK | Smart Electric Mobility</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+  --green:#078A25;
+  --dark:#004D19;
+  --deep:#003B13;
+  --lime:#9BEE35;
+  --yellow:#FFD51B;
+  --bg:#F1F7F1;
+  --white:#FFFFFF;
+  --text:#17231A;
+  --muted:#738078;
+  --border:#DFEADF;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+.app{
+  width:100%;
+  max-width:1250px;
+  min-height:100vh;
+  margin:auto;
+  padding-bottom:85px;
+}
+
+/* HEADER */
+
+.header{
+  background:white;
+  min-height:105px;
+  padding:15px 25px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:4px solid var(--lime);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.brand-icon{
+  width:70px;
+  height:65px;
+  border:5px solid var(--green);
+  border-radius:20px;
+  display:grid;
+  place-items:center;
+  color:var(--green);
+  font-size:38px;
+}
+
+.brand-name{
+  font-size:37px;
+  font-weight:900;
+  font-style:italic;
+  color:var(--dark);
+  letter-spacing:-2px;
+}
+
+.brand-sub{
+  font-size:13px;
+  font-weight:700;
+}
+
+.china-label{
+  font-size:14px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.flag{font-size:30px}
+
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:25px;
+  color:var(--dark);
+}
+
+.notification{
+  position:relative;
+  font-size:25px;
+  cursor:pointer;
+}
+
+.avatar{
+  width:43px;
+  height:43px;
+  border-radius:50%;
+  background:#E3F5E4;
+  display:grid;
+  place-items:center;
+  color:var(--green);
+  border:2px solid var(--lime);
+}
+
+/* MAIN LAYOUT */
+
+.content{
+  padding:17px;
+}
+
+.top-grid{
+  display:grid;
+  grid-template-columns:360px 1fr;
+  gap:16px;
+}
+
+/* BALANCE */
+
+.balance-card{
+  border-radius:20px;
+  padding:22px;
+  color:white;
+  background:linear-gradient(135deg,#13A72D,#004C17);
+  min-height:205px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+
+.balance-title{
+  font-size:15px;
+  font-weight:700;
+}
+
+.balance-amount{
+  font-size:36px;
+  font-weight:900;
+  margin:8px 0 18px;
+}
+
+.balance-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.btn{
+  border:0;
+  border-radius:12px;
+  padding:13px;
+  font-weight:800;
+}
+
+.btn-white{
+  background:white;
+  color:var(--green);
+}
+
+.btn-yellow{
+  background:var(--yellow);
+  color:#263000;
+}
+
+/* HERO */
+
+.hero{
+  min-height:205px;
+  padding:23px;
+  border-radius:20px;
+  color:white;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background:
+  linear-gradient(90deg,rgba(0,65,17,.92),rgba(0,65,17,.1)),
+  url("https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1200&q=85");
+  background-position:center;
+  background-size:cover;
+}
+
+.hero h1{
+  font-size:28px;
+  margin:0 0 8px;
+  max-width:320px;
+}
+
+.hero p{
+  font-size:14px;
+  margin:0;
+}
+
+.hero button{
+  margin-top:16px;
+  width:150px;
+  border:0;
+  padding:12px;
+  border-radius:10px;
+  background:var(--yellow);
+  font-weight:800;
+}
+
+/* QUICK LINKS */
+
+.quick-grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:12px;
+  margin:17px 0 20px;
+}
+
+.quick{
+  min-height:130px;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  color:var(--text);
+  font-size:13px;
+  font-weight:700;
+  text-align:center;
+  padding:10px 5px;
+  box-shadow:0 3px 12px #173d2110;
+}
+
+.quick i{
+  font-size:37px;
+  color:var(--green);
+}
+
+/* SECTIONS */
+
+.section-title{
+  font-size:21px;
+  color:var(--dark);
+  font-weight:900;
+  margin:8px 0 13px;
+}
+
+.section-heading{
+  background:linear-gradient(90deg,#0A9C25,#006018);
+  color:white;
+  padding:13px 17px;
+  border-radius:13px 13px 0 0;
+  font-size:19px;
+  font-weight:800;
+}
+
+/* SHOP AND PACKAGES */
+
+.shop-grid{
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:16px;
+}
+
+.shop-panel,.package-panel{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  overflow:hidden;
+}
+
+.products{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  padding:10px;
+}
+
+.product{
+  border:1px solid #D9EAD9;
+  border-radius:15px;
+  overflow:hidden;
+  background:white;
+}
+
+.product img{
+  width:100%;
+  height:170px;
+  object-fit:contain;
+  background:linear-gradient(#F7FCF7,#EAF4EA);
+  display:block;
+}
+
+.product-info{
+  padding:12px;
+}
+
+.product h3{
+  margin:0 0 5px;
+  font-size:14px;
+  color:var(--dark);
+}
+
+.product p{
+  margin:0 0 8px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.product-price{
+  font-size:21px;
+  color:var(--dark);
+  font-weight:900;
+}
+
+.buy-btn{
+  width:100%;
+  margin-top:9px;
+  padding:10px;
+  background:var(--green);
+  color:white;
+  border:0;
+  border-radius:11px;
+  font-weight:800;
+}
+
+/* PACKAGES */
+
+.package-content{
+  padding:13px;
+}
+
+.package-row{
+  background:#F5F8F5;
+  border-radius:10px;
+  margin-bottom:8px;
+  padding:13px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+}
+
+.package-row strong{
+  font-size:14px;
+}
+
+.package-tag{
+  background:#FFE44B;
+  padding:5px 8px;
+  border-radius:15px;
+  font-weight:900;
+}
+
+.choose-btn{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(90deg,#0AAB24,#006018);
+  color:white;
+  font-weight:900;
+  margin-top:6px;
+}
+
+/* LOWER CARDS */
+
+.lower-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:14px;
+  margin-top:20px;
+}
+
+.info-card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:17px;
+  min-height:145px;
+  overflow:hidden;
+}
+
+.info-card h3{
+  margin:0 0 13px;
+  font-size:15px;
+}
+
+.big-number{
+  font-size:30px;
+  font-weight:900;
+  color:var(--dark);
+}
+
+.info-card p{
+  margin:4px 0;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.team-count{
+  font-size:28px;
+  color:var(--dark);
+  font-weight:900;
+}
+
+.quick-actions{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+
+.quick-action{
+  border:0;
+  border-radius:13px;
+  background:var(--green);
+  color:white;
+  padding:14px 5px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.quick-action i{
+  display:block;
+  font-size:22px;
+  margin-bottom:8px;
+}
+
+/* ACTIVITY */
+
+.activity-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:14px;
+  margin-top:15px;
+}
+
+.activity-card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:15px;
+  min-height:150px;
+}
+
+.activity-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  border-bottom:1px solid #EDF2ED;
+  padding:10px 0;
+  font-size:11px;
+}
+
+.positive{color:var(--green);font-weight:800}
+
+.support-card{
+  background:linear-gradient(120deg,#fff,#EAF6ED);
+}
+
+.admin-card{
+  background:linear-gradient(120deg,#fff,#E7F3E9);
+}
+
+.support-btn,.admin-btn{
+  display:inline-block;
+  padding:10px 15px;
+  border:0;
+  border-radius:20px;
+  background:var(--green);
+  color:white;
+  font-weight:800;
+  margin-top:9px;
+}
+
+/* OTHER PAGES */
+
+.page{
+  display:none;
+  padding:20px 0;
+}
+
+.page.active{display:block}
+
+.card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:18px;
+  margin-bottom:14px;
+}
+
+.form-group{margin-bottom:15px}
+
+.form-group label{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:7px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+  width:100%;
+  padding:13px;
+  border:1px solid #DDE8DD;
+  border-radius:11px;
+  background:#FAFCFA;
+  outline:none;
+}
+
+.primary-btn{
+  width:100%;
+  padding:14px;
+  border:0;
+  background:var(--green);
+  color:white;
+  border-radius:12px;
+  font-weight:800;
+}
+
+.empty{
+  text-align:center;
+  padding:35px 10px;
+  color:var(--muted);
+}
+
+.notice{
+  background:#FFF8DB;
+  color:#6D5811;
+  padding:13px;
+  border-radius:12px;
+  font-size:12px;
+  line-height:1.6;
+  margin:12px 0;
+}
+
+/* BOTTOM NAV */
+
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:1250px;
+  height:75px;
+  background:#004711;
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  z-index:100;
+  box-shadow:0 -5px 20px #003d241c;
+}
+
+.nav-btn{
+  background:none;
+  border:0;
+  color:#D7E9D8;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.nav-btn i{font-size:22px}
+
+.nav-btn.active{color:var(--yellow)}
+
+/* MODAL */
+
+.modal{
+  display:none;
+  position:fixed;
+  z-index:200;
+  inset:0;
+  background:#0009;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.modal.show{display:flex}
+
+.modal-content{
+  background:white;
+  width:100%;
+  max-width:420px;
+  border-radius:20px;
+  padding:22px;
+}
+
+.modal-content h2{color:var(--dark)}
+
+.close-modal{
+  float:right;
+  border:0;
+  background:none;
+  font-size:22px;
+}
+
+/* MOBILE */
+
+@media(max-width:700px){
+
+  .header{
+    padding:12px;
+    min-height:75px;
+  }
+
+  .brand-icon{
+    width:45px;
+    height:45px;
+    font-size:25px;
+    border-width:3px;
+  }
+
+  .brand-name{font-size:23px}
+  .brand-sub{font-size:9px}
+
+  .china-label{display:none}
+  .header-actions{gap:12px}
+
+  .content{padding:11px}
+
+  .top-grid{grid-template-columns:1fr}
+
+  .balance-card{min-height:175px}
+
+  .balance-amount{font-size:31px}
+
+  .hero{min-height:185px}
+  .hero h1{font-size:24px}
+
+  .quick-grid{
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+  }
+
+  .quick{
+    min-height:95px;
+    font-size:10px;
+  }
+
+  .quick i{font-size:26px}
+
+  .shop-grid{grid-template-columns:1fr}
+
+  .products{grid-template-columns:1fr 1fr}
+
+  .product img{height:125px}
+
+  .product-price{font-size:17px}
+
+  .lower-grid{grid-template-columns:1fr 1fr}
+
+  .activity-grid{grid-template-columns:1fr}
+
+  .bottom-nav{height:68px}
+
+  .nav-btn{font-size:9px}
+  .nav-btn i{font-size:19px}
+
+  .page{padding:14px 0}
+}
+
+@media(max-width:360px){
+  .products{grid-template-columns:1fr}
+  .quick-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- HEADER -->
+
+<header class="header">
+
+  <div class="brand">
+    <div class="brand-icon">
+      <i class="fa-solid fa-truck-fast"></i>
+    </div>
+
+    <div>
+      <div class="brand-name">BEV TUK</div>
+      <div class="brand-sub">Drive Smart. Earn More.</div>
+    </div>
+  </div>
+
+  <div class="china-label">
+    <span class="flag">🇨🇳</span>
+    <span>Chinese Smart<br>Electric Tuk-Tuks</span>
+  </div>
+
+  <div class="header-actions">
+    <div class="notification" onclick="showPage('notifications')">
+      <i class="fa-regular fa-bell"></i>
+    </div>
+
+    <div class="avatar">
+      <i class="fa-solid fa-user"></i>
+    </div>
+  </div>
+
+</header>
+
+<main class="content">
+
+<!-- HOME -->
+
+<section id="home" class="page active">
+
+  <div class="top-grid">
+
+    <div class="balance-card">
+
+      <div class="balance-title">
+        <i class="fa-solid fa-wallet"></i>
+        Wallet Balance
+      </div>
+
+      <div class="balance-amount">UGX 0</div>
+
+      <div class="balance-actions">
+        <button class="btn btn-white" onclick="showPage('deposit')">
+          Deposit
+        </button>
+
+        <button class="btn btn-yellow" onclick="showPage('withdraw')">
+          Withdraw
+        </button>
+      </div>
+
+    </div>
+
+    <div class="hero">
+      <h1>Smart Electric Tuk-Tuks</h1>
+      <p>Passenger • Cargo<br>Made in China 🇨🇳</p>
+
+      <button onclick="showPage('shop')">
+        Buy Now <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- QUICK LINKS -->
+
+  <div class="quick-grid">
+
+    <button class="quick" onclick="showPage('mytuks')">
+      <i class="fa-solid fa-truck"></i>
+      My Tuk-Tuks
+    </button>
+
+    <button class="quick" onclick="showPage('packages')">
+      <i class="fa-solid fa-bag-shopping"></i>
+      Purchase Packages
+    </button>
+
+    <button class="quick" onclick="showPage('referral')">
+      <i class="fa-solid fa-users"></i>
+      Referral Program
+    </button>
+
+    <button class="quick" onclick="showPage('investhistory')">
+      <i class="fa-solid fa-chart-column"></i>
+      Investment History
+    </button>
+
+    <button class="quick" onclick="showPage('history')">
+      <i class="fa-solid fa-file-lines"></i>
+      Transaction History
+    </button>
+
+    <button class="quick" onclick="showPage('notifications')">
+      <i class="fa-solid fa-bell"></i>
+      Notifications
+    </button>
+
+  </div>
+
+  <!-- SHOP -->
+
+  <div class="shop-grid">
+
+    <div class="shop-panel">
+
+      <div class="section-heading">
+        Our Electric Tuk-Tuks
+      </div>
+
+      <div class="products" id="homeProducts">
+
+        <article class="product">
+          <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=700&q=85" alt="Passenger electric tuk tuk">
+
+          <div class="product-info">
+            <h3>Passenger Tuk-Tuk</h3>
+            <p>5 Seater • Electric</p>
+            <div class="product-price">UGX 1,999,000</div>
+            <button class="buy-btn" onclick="selectProduct('Passenger Tuk-Tuk')">
+              Buy Now
+            </button>
+          </div>
+        </article>
+
+        <article class="product">
+          <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=700&q=85" alt="Cargo electric tuk tuk">
+
+          <div class="product-info">
+            <h3>Cargo Tuk-Tuk</h3>
+            <p>Electric • Goods transport</p>
+            <div class="product-price">UGX 2,499,000</div>
+            <button class="buy-btn" onclick="selectProduct('Cargo Tuk-Tuk')">
+              Buy Now
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </div>
+
+    <!-- PACKAGES -->
+
+    <div class="package-panel">
+
+      <div class="section-heading">
+        <i class="fa-solid fa-crown"></i>
+        Purchase Packages
+      </div>
+
+      <div class="package-content">
+
+        <div class="package-row">
+          <span>Starter Package</span>
+          <strong>UGX 10,000</strong>
+          <span class="package-tag">Starter</span>
+        </div>
+
+        <div class="package-row">
+          <span>Pro Package</span>
+          <strong>UGX 50,000</strong>
+          <span class="package-tag">Pro</span>
+        </div>
+
+        <div class="package-row">
+          <span>Business Package</span>
+          <strong>UGX 100,000</strong>
+          <span class="package-tag">Business</span>
+        </div>
+
+        <button class="choose-btn" onclick="showPage('packages')">
+          Choose Package
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LOWER CARDS -->
+
+  <div class="lower-grid">
+
+    <div class="info-card">
+      <h3><i class="fa-solid fa-sack-dollar" style="color:#0A9C25"></i> My Earnings</h3>
+      <div class="big-number">UGX 0</div>
+      <p>Total credited earnings</p>
+    </div>
+
+    <div class="info-card">
+      <h3><i class="fa-solid fa-users" style="color:#0A9C25"></i> My Team</h3>
+      <div class="team-count">0</div>
+      <p>Active members</p>
+      <button class="support-btn" onclick="showPage('referral')">View Team →</button>
+    </div>
+
+    <div class="info-card">
+      <h3><i class="fa-solid fa-bolt" style="color:#0A9C25"></i> Quick Actions</h3>
+
+      <div class="quick-actions">
+        <button class="quick-action" onclick="showPage('deposit')">
+          <i class="fa-solid fa-wallet"></i>
+          Deposit
+        </button>
+
+        <button class="quick-action" onclick="showPage('withdraw')">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+          Withdraw
+        </button>
+
+        <button class="quick-action" onclick="showPage('support')">
+          <i class="fa-solid fa-headset"></i>
+          Support
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ACTIVITY -->
+
+  <div class="activity-grid">
+
+    <div class="activity-card">
+      <h3>Recent Activity</h3>
+
+      <div class="activity-row">
+        <span><i class="fa-solid fa-wallet"></i> Deposit Received</span>
+        <span class="positive">UGX 0</span>
+      </div>
+
+      <div class="activity-row">
+        <span><i class="fa-solid fa-bolt"></i> Earnings Credited</span>
+        <span class="positive">UGX 0</span>
+      </div>
+
+      <div class="activity-row">
+        <span><i class="fa-solid fa-users"></i> New Member Joined</span>
+        <span>0</span>
+      </div>
+    </div>
+
+    <div class="activity-card support-card">
+      <h3><i class="fa-solid fa-headset"></i> Customer Support</h3>
+      <h3>Need Help?</h3>
+      <p>Our support team is here to assist you.</p>
+      <button class="support-btn" onclick="showPage('support')">
+        Chat Now
+      </button>
+    </div>
+
+    <div class="activity-card admin-card">
+      <h3><i class="fa-solid fa-gear"></i> Admin Panel</h3>
+      <h3>Manage Members, Products & More</h3>
+      <button class="admin-btn" onclick="showPage('admin')">
+        Go to Admin →
+      </button>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- SHOP PAGE -->
+
+<section id="shop" class="page">
+
+  <h2 class="section-title">Chinese Smart Electric Tuk-Tuk Shop</h2>
+
+  <div class="notice">
+    Explore our electric passenger and cargo tuk-tuks. Product specifications and prices must be confirmed with the supplier.
+  </div>
+
+  <div class="products">
+
+    <article class="product">
+      <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=700&q=85" alt="Passenger Tuk-Tuk">
+      <div class="product-info">
+        <h3>Passenger Electric Tuk-Tuk</h3>
+        <p>Passenger transport</p>
+        <div class="product-price">UGX 1,999,000</div>
+        <button class="buy-btn" onclick="selectProduct('Passenger Electric Tuk-Tuk')">Buy Now</button>
+      </div>
+    </article>
+
+    <article class="product">
+      <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=700&q=85" alt="Cargo Tuk-Tuk">
+      <div class="product-info">
+        <h3>Cargo Electric Tuk-Tuk</h3>
+        <p>Goods transportation</p>
+        <div class="product-price">UGX 2,499,000</div>
+        <button class="buy-btn" onclick="selectProduct('Cargo Electric Tuk-Tuk')">Buy Now</button>
+      </div>
+    </article>
+
+    <article class="product">
+      <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=700&q=85" alt="Smart electric vehicle">
+      <div class="product-info">
+        <h3>Smart Enclosed Tuk-Tuk</h3>
+        <p>Enclosed electric transport</p>
+        <div class="product-price">UGX 2,800,000</div>
+        <button class="buy-btn" onclick="selectProduct('Smart Enclosed Tuk-Tuk')">Buy Now</button>
+      </div>
+    </article>
+
+    <article class="product">
+      <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=700&q=85" alt="Electric delivery vehicle">
+      <div class="product-info">
+        <h3>Delivery Electric Tuk-Tuk</h3>
+        <p>Commercial delivery</p>
+        <div class="product-price">UGX 2,300,000</div>
+        <button class="buy-btn" onclick="selectProduct('Delivery Electric Tuk-Tuk')">Buy Now</button>
+      </div>
+    </article>
+
+  </div>
+
+</section>
+
+<!-- PACKAGES PAGE -->
+
+<section id="packages" class="page">
+
+  <h2 class="section-title">Purchase Packages</h2>
+
+  <div class="notice">
+    Select a package to view its details. These are sample package amounts, not confirmed vehicle prices or guaranteed returns.
+  </div>
+
+  <div id="packageList"></div>
+
+</section>
+
+<!-- MY TUKS -->
+
+<section id="mytuks" class="page">
+
+  <h2 class="section-title">My Tuk-Tuks</h2>
+
+  <div class="card">
+    <div class="empty">
+      <i class="fa-solid fa-truck fa-3x"></i>
+      <p>You have no registered tuk-tuks yet.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- DEPOSIT -->
+
+<section id="deposit" class="page">
+
+  <h2 class="section-title">Make a Deposit</h2>
+
+  <div class="card">
+
+    <div class="form-group">
+      <label>Deposit Amount (UGX)</label>
+      <input type="number" id="depositAmount" placeholder="Enter amount">
+    </div>
+
+    <div class="form-group">
+      <label>Payment Method</label>
+      <select id="depositMethod">
+        <option value="">Select payment method</option>
+        <option>MTN Mobile Money</option>
+        <option>Airtel Money</option>
+        <option>Bank Transfer</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Transaction Reference</label>
+      <input id="depositReference" placeholder="Enter transaction ID">
+    </div>
+
+    <div class="form-group">
+      <label>Sender Phone Number</label>
+      <input id="depositPhone" placeholder="+256">
+    </div>
+
+    <button class="primary-btn" onclick="submitDeposit()">
+      Submit Deposit Request
+    </button>
+
+  </div>
+
+</section>
+
+<!-- WITHDRAW -->
+
+<section id="withdraw" class="page">
+
+  <h2 class="section-title">Withdraw Funds</h2>
+
+  <div class="card">
+
+    <div class="form-group">
+      <label>Withdrawal Amount (UGX)</label>
+      <input id="withdrawAmount" type="number" placeholder="Enter amount">
+    </div>
+
+    <div class="form-group">
+      <label>Mobile Money Number</label>
+      <input id="withdrawPhone" placeholder="+256">
+    </div>
+
+    <div class="form-group">
+      <label>Payment Network</label>
+      <select id="withdrawMethod">
+        <option value="">Select network</option>
+        <option>MTN Mobile Money</option>
+        <option>Airtel Money</option>
+      </select>
+    </div>
+
+    <button class="primary-btn" onclick="submitWithdrawal()">
+      Submit Withdrawal Request
+    </button>
+
+  </div>
+
+</section>
+
+<!-- REFERRAL -->
+
+<section id="referral" class="page">
+
+  <h2 class="section-title">Referral Program</h2>
+
+  <div class="card">
+    <h3>My Referral Link</h3>
+    <input id="referralLink" readonly value="Your referral link will appear after account setup" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px">
+
+    <button class="primary-btn" style="margin-top:12px" onclick="copyReferral()">
+      Copy Referral Link
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>My Team Members</h3>
+    <div class="big-number">0</div>
+    <p class="muted">Registered team members</p>
+  </div>
+
+</section>
+
+<!-- INVESTMENT HISTORY -->
+
+<section id="investhistory" class="page">
+
+  <h2 class="section-title">Investment History</h2>
+
+  <div class="card">
+    <div class="empty">
+      <i class="fa-solid fa-chart-line fa-3x"></i>
+      <p>No investment records yet.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- HISTORY -->
+
+<section id="history" class="page">
+
+  <h2 class="section-title">Transaction History</h2>
+
+  <div class="card">
+    <div class="empty">
+      <i class="fa-solid fa-receipt fa-3x"></i>
+      <p>Your transactions will appear here.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- WALLET -->
+
+<section id="wallet" class="page">
+
+  <h2 class="section-title">My Wallet</h2>
+
+  <div class="balance-card">
+    <div>Available Balance</div>
+    <div class="balance-amount">UGX 0</div>
+
+    <div class="balance-actions">
+      <button class="btn btn-white" onclick="showPage('deposit')">Deposit</button>
+      <button class="btn btn-yellow" onclick="showPage('withdraw')">Withdraw</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:15px">
+    <h3>Wallet Activity</h3>
+    <div class="empty">No wallet transactions yet.</div>
+  </div>
+
+</section>
+
+<!-- NOTIFICATIONS -->
+
+<section id="notifications" class="page">
+
+  <h2 class="section-title">Notifications</h2>
+
+  <div class="card">
+    <div class="empty">
+      <i class="fa-solid fa-bell fa-3x"></i>
+      <p>No new notifications.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- SUPPORT -->
+
+<section id="support" class="page">
+
+  <h2 class="section-title">Customer Support</h2>
+
+  <div class="card">
+
+    <h3>How can we help you?</h3>
+
+    <div class="form-group">
+      <label>Your Message</label>
+      <textarea id="supportMessage" rows="4" placeholder="Write your message"></textarea>
+    </div>
+
+    <button class="primary-btn" onclick="sendSupport()">
+      Send Message
+    </button>
+
+  </div>
+
+</section>
+
+<!-- ACCOUNT -->
+
+<section id="account" class="page">
+
+  <h2 class="section-title">My Account</h2>
+
+  <div class="card">
+
+    <div class="avatar" style="width:70px;height:70px;margin:auto;font-size:28px">
+      <i class="fa-solid fa-user"></i>
+    </div>
+
+    <h3 style="text-align:center">Member Profile</h3>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input placeholder="Enter your name">
+    </div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" placeholder="Enter email">
+    </div>
+
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="tel" placeholder="+256">
+    </div>
+
+    <button class="primary-btn" onclick="alert('Database connection required to save your profile.')">
+      Save Profile
+    </button>
+
+  </div>
+
+</section>
+
+<!-- ADMIN -->
+
+<section id="admin" class="page">
+
+  <h2 class="section-title">Admin Dashboard</h2>
+
+  <div class="notice">
+    Admin controls must be protected by server-side authentication and role permissions before deployment.
+  </div>
+
+  <div class="lower-grid">
+
+    <div class="info-card">
+      <h3><i class="fa-solid fa-users"></i> Members</h3>
+      <div class="big-number">0</div>
+    </div>
+
+    <div class="info-card">
+      <h3><i class="fa-solid fa-wallet"></i> Deposits</h3>
+      <div class="big-number">0</div>
+    </div>
+
+    <div class="info-card">
+      <h3><i class="fa-solid fa-money-bill"></i> Withdrawals</h3>
+      <div class="big-number">0</div>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <h3>Management</h3>
+
+    <button class="primary-btn" onclick="alert('Connect member management to your database.')">
+      Manage Members
+    </button>
+
+    <br><br>
+
+    <button class="primary-btn" onclick="alert('Connect product management to your database.')">
+      Manage Tuk-Tuk Products
+    </button>
+
+    <br><br>
+
+    <button class="primary-btn" onclick="alert('Connect deposit and withdrawal approvals to your database.')">
+      Manage Payment Requests
+    </button>
+
+  </div>
+
+</section>
+
+</main>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+
+<nav class="bottom-nav">
+
+  <button class="nav-btn active" onclick="showPage('home',this)">
+    <i class="fa-solid fa-house"></i>
+    Home
+  </button>
+
+  <button class="nav-btn" onclick="showPage('mytuks',this)">
+    <i class="fa-solid fa-truck"></i>
+    My Tuk-Tuks
+  </button>
+
+  <button class="nav-btn" onclick="showPage('wallet',this)">
+    <i class="fa-solid fa-wallet"></i>
+    Wallet
+  </button>
+
+  <button class="nav-btn" onclick="showPage('referral',this)">
+    <i class="fa-solid fa-users"></i>
+    Referral
+  </button>
+
+  <button class="nav-btn" onclick="showPage('notifications',this)">
+    <i class="fa-solid fa-bell"></i>
+    Notifications
+  </button>
+
+  <button class="nav-btn" onclick="showPage('account',this)">
+    <i class="fa-solid fa-user"></i>
+    My Account
+  </button>
+
+</nav>
+
+<!-- PURCHASE MODAL -->
+
+<div class="modal" id="purchaseModal">
+
+  <div class="modal-content">
+
+    <button class="close-modal" onclick="closeModal()">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+
+    <h2>Purchase Preview</h2>
+
+    <p id="selectedProduct"></p>
+
+    <div class="notice">
+      This is a purchase preview only. No payment or order is created until a verified purchasing system is connected.
+    </div>
+
+    <button class="primary-btn" onclick="closeModal()">
+      Close
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+/* NAVIGATION */
+
+function showPage(pageId,button){
+
+  document.querySelectorAll('.page').forEach(page=>{
+    page.classList.remove('active');
+  });
+
+  const page=document.getElementById(pageId);
+
+  if(page){
+    page.classList.add('active');
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    btn.classList.remove('active');
+  });
+
+  if(button){
+    button.classList.add('active');
+  }else{
+    const navMap={
+      home:0,
+      mytuks:1,
+      wallet:2,
+      referral:3,
+      notifications:4,
+      account:5
+    };
+
+    const index=navMap[pageId];
+
+    if(index!==undefined){
+      document.querySelectorAll('.nav-btn')[index]
+        .classList.add('active');
+    }
+  }
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* PACKAGE DATA */
+
+const packages=[
+  {name:"Starter Package",amount:10000},
+  {name:"Basic Package",amount:20000},
+  {name:"Standard Package",amount:30000},
+  {name:"Pro Package",amount:50000},
+  {name:"Premium Package",amount:100000},
+  {name:"Business Package",amount:200000},
+  {name:"Enterprise Package",amount:300000}
+];
+
+function formatUGX(amount){
+  return "UGX "+Number(amount).toLocaleString("en-US");
+}
+
+function renderPackages(){
+
+  const container=document.getElementById("packageList");
+
+  container.innerHTML=packages.map((item,index)=>`
+
+    <div class="card">
+
+      <h3 style="color:var(--dark)">
+        ${item.name}
+      </h3>
+
+      <div class="big-number">
+        ${formatUGX(item.amount)}
+      </div>
+
+      <p class="muted">
+        BEV TUK package ${index+1}
+      </p>
+
+      <button class="primary-btn"
+        onclick="selectPackage(${index})">
+        View Package
+      </button>
+
+    </div>
+
+  `).join("");
+}
+
+renderPackages();
+
+function selectPackage(index){
+
+  const item=packages[index];
+
+  document.getElementById("selectedProduct").textContent=
+    item.name+" — "+formatUGX(item.amount);
+
+  document.getElementById("purchaseModal").classList.add("show");
+}
+
+function selectProduct(name){
+
+  document.getElementById("selectedProduct").textContent=
+    "Selected product: "+name;
+
+  document.getElementById("purchaseModal").classList.add("show");
+}
+
+function closeModal(){
+  document.getElementById("purchaseModal").classList.remove("show");
+}
+
+/* DEPOSIT VALIDATION */
+
+function submitDeposit(){
+
+  const amount=Number(
+    document.getElementById("depositAmount").value
+  );
+
+  const method=
+    document.getElementById("depositMethod").value;
+
+  const reference=
+    document.getElementById("depositReference").value.trim();
+
+  const phone=
+    document.getElementById("depositPhone").value.trim();
+
+  if(!amount || amount<=0 || !method || !reference || !phone){
+    alert("Please complete all deposit details.");
+    return;
+  }
+
+  alert(
+    "Deposit details validated. Connect the secure payment and database system to submit this request."
+  );
+}
+
+/* WITHDRAWAL VALIDATION */
+
+function submitWithdrawal(){
+
+  const amount=Number(
+    document.getElementById("withdrawAmount").value
+  );
+
+  const phone=
+    document.getElementById("withdrawPhone").value.trim();
+
+  const method=
+    document.getElementById("withdrawMethod").value;
+
+  if(!amount || amount<=0 || !phone || !method){
+    alert("Please complete all withdrawal details.");
+    return;
+  }
+
+  alert(
+    "Withdrawal details validated. Connect the secure withdrawal system before processing."
+  );
+}
+
+/* REFERRAL */
+
+function copyReferral(){
+
+  const input=document.getElementById("referralLink");
+
+  if(input.value.includes("appear after")){
+    alert("Your referral link will appear after account setup.");
+    return;
+  }
+
+  navigator.clipboard.writeText(input.value)
+    .then(()=>alert("Referral link copied."));
+}
+
+/* SUPPORT */
+
+function sendSupport(){
+
+  const message=
+    document.getElementById("supportMessage").value.trim();
+
+  if(!message){
+    alert("Please write your message.");
+    return;
+  }
+
+  alert("Connect a support service to send your message.");
+}
+
+</script>
+
+</body>
+</html>
+
