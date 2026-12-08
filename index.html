@@ -368,6 +368,79 @@ async function loginMember(){
   }
   await loadMember();
 }
+  
+async function checkAdminAccess(){
+  const {data:{user}} = await db.auth.getUser();
+
+  if(!user) return false;
+
+  const {data,error} = await db.from("admin_users")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  const isAdmin = !error && !!data;
+
+  document.getElementById("adminNavButton").style.display =
+    isAdmin ? "block" : "none";
+
+  return isAdmin;
+}
+
+async function loadAdminData(){
+  const isAdmin = await checkAdminAccess();
+
+  if(!isAdmin){
+    alert("Administrator access required.");
+    showPage("dashboard");
+    return;
+  }
+
+  const [membersResult,depositsResult] = await Promise.all([
+    db.from("profiles").select("id,username,phone,is_active"),
+    db.from("deposits")
+      .select("id,user_id,amount,payment_method,transaction_reference,status,created_at")
+      .order("created_at",{ascending:false})
+  ]);
+
+  if(membersResult.error || depositsResult.error){
+    alert("Could not load admin data. Please check database permissions.");
+    return;
+  }
+
+  const members = membersResult.data || [];
+  const deposits = depositsResult.data || [];
+  const pending = deposits.filter(d=>d.status==="pending");
+
+  document.getElementById("adminMembers").textContent=members.length;
+  document.getElementById("adminPending").textContent=pending.length;
+
+  document.getElementById("adminDepositList").innerHTML =
+    pending.length ? pending.map(d=>`
+      <div class="history-item">
+        <div>
+          <strong>UGX ${Number(d.amount).toLocaleString()}</strong><br>
+          <small>${escapeHTML(d.payment_method)} · ${escapeHTML(d.transaction_reference)}</small>
+        </div>
+        <div>
+          <button class="primary" onclick="reviewDeposit('${d.id}','approved')">APPROVE</button>
+          <button class="secondary" onclick="reviewDeposit('${d.id}','rejected')">REJECT</button>
+        </div>
+      </div>
+    `).join("") : '<p class="empty">No pending deposits.</p>';
+
+  document.getElementById("adminMemberList").innerHTML =
+    members.length ? members.map(m=>`
+      <div class="history-item">
+        <div>
+          <strong>${escapeHTML(m.username || "Member")}</strong><br>
+          <small>${escapeHTML(m.phone || "")}</small>
+        </div>
+        <strong>${m.is_active ? "Active" : "Not Active"}</strong>
+      </div>
+    `).join("") : '<p class="empty">No members found.</p>';
+}
+
 
 async function loadMember(){
   const {data:{user}}=await db.auth.getUser();
@@ -378,6 +451,7 @@ async function loadMember(){
   document.getElementById("bottomNav").style.display="flex";
   document.getElementById("headerStatus").textContent="● MEMBER ACCOUNT";
 
+  await checkAdminAccess();
   await refreshProfile();
   await loadDeposits();
   showPage("dashboard");
@@ -408,6 +482,49 @@ if(error){
     stopAccountTimer();
   }
 }
+  
+async function reviewDeposit(depositId,decision){
+  if(!["approved","rejected"].includes(decision)) return;
+
+  const action = decision==="approved" ? "approve" : "reject";
+
+  if(!confirm("Are you sure you want to "+action+" this deposit?")) return;
+
+  const {data:{user}} = await db.auth.getUser();
+  if(!user){
+    alert("Please log in again.");
+    return;
+  }
+
+  const {data:admin,error:adminError} = await db.from("admin_users")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(adminError || !admin){
+    alert("Administrator access required.");
+    return;
+  }
+
+  const {error} = await db.from("deposits")
+    .update({
+      status:decision,
+      reviewed_at:new Date().toISOString()
+    })
+    .eq("id",depositId)
+    .eq("status","pending");
+
+  if(error){
+    alert("Review failed: "+error.message);
+    return;
+  }
+
+  alert("Deposit "+decision+" successfully.");
+  await loadAdminData();
+  await refreshProfile();
+  await loadDeposits();
+}
+
 
 function stopAccountTimer(){
   if(timerInterval)clearInterval(timerInterval);
@@ -521,16 +638,22 @@ function escapeHTML(value){
   }[c]));
 }
 
+
 function showPage(page,button){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById(page).classList.add("active");
+
   document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+
   if(button)button.classList.add("active");
   else{
     const index=["dashboard","deposit","withdraw","history"].indexOf(page);
     if(index>=0)document.querySelectorAll("nav button")[index].classList.add("active");
   }
+
+  if(page==="admin") loadAdminData();
 }
+
 
 function collectEarnings(){
   alert("Collection is not enabled yet. A verified, funded payout system must be connected first.");
