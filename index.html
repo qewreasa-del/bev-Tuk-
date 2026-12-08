@@ -871,49 +871,67 @@ async function loadDeposits(){
   `).join("");
 }
   
-async function submitWithdrawal(){
-  const amount=Number(document.getElementById("withdrawAmount").value);
-  const method=document.getElementById("withdrawMethod").value;
-  const phone=document.getElementById("withdrawPhone").value.trim();
-  const button=document.getElementById("withdrawButton");
 
-  if(!Number.isFinite(amount)||amount<=0||!method||!phone){
-    showMessage("withdrawMessage","Enter a valid amount, payment method and phone number.");
+async function submitWithdrawal(){
+
+  const amount = Number(document.getElementById("withdrawAmount").value);
+  const method = document.getElementById("withdrawMethod").value;
+  const accountName = document.getElementById("withdrawAccountName").value.trim();
+  const phone = document.getElementById("withdrawPhone").value.trim();
+  const button = document.getElementById("withdrawButton");
+
+  if(!Number.isFinite(amount) || amount < 5000){
+    showMessage("withdrawMessage","Minimum withdrawal is UGX 5,000.");
+    return;
+  }
+
+  if(!method || !accountName || !phone){
+    showMessage("withdrawMessage","Enter payment method, account name and phone number.");
     return;
   }
 
   if(!confirm("Submit this withdrawal request for admin review?")) return;
 
-  button.disabled=true;
+  button.disabled = true;
   showMessage("withdrawMessage","Submitting withdrawal request...");
 
-  const {data:{user}}=await db.auth.getUser();
+  try {
 
-  if(!user){
-    showMessage("withdrawMessage","Please log in again.");
-    button.disabled=false;
-    return;
+    const {data:{user}} = await db.auth.getUser();
+
+    if(!user){
+      showMessage("withdrawMessage","Please log in again.");
+      return;
+    }
+
+    const {error} = await db.from("withdrawals").insert({
+      user_id: user.id,
+      amount: amount,
+      payment_method: method,
+      account_name: accountName,
+      payout_phone: phone,
+      status: "pending"
+    });
+
+    if(error){
+      showMessage("withdrawMessage","Submission failed: " + error.message);
+      return;
+    }
+
+    showMessage("withdrawMessage","Withdrawal request submitted successfully. Await admin review.");
+
+    document.getElementById("withdrawAmount").value = "";
+    document.getElementById("withdrawMethod").value = "";
+    document.getElementById("withdrawAccountName").value = "";
+    document.getElementById("withdrawPhone").value = "";
+
+    await loadWithdrawals();
+
+  } catch(error) {
+    showMessage("withdrawMessage","Error: " + error.message);
+  } finally {
+    button.disabled = false;
   }
-
-  const {error}=await db.from("withdrawals").insert({
-    user_id:user.id,
-    amount:amount,
-    payment_method:method,
-    payout_phone:phone,
-    status:"pending"
-  });
-
-  button.disabled=false;
-
-  if(error){
-    showMessage("withdrawMessage","Submission failed: "+error.message);
-    return;
-  }
-
-  showMessage("withdrawMessage","Withdrawal request submitted successfully. Await admin review.");
-
-  document.getElementById("withdrawAmount").value="";
-  await loadWithdrawals();
 }
 
 async function loadWithdrawals(){
