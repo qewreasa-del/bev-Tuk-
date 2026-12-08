@@ -201,16 +201,49 @@ The displayed rate is illustrative, not guaranteed income. No payout or collecti
 </div>
 </section>
 
+
 <section id="withdraw" class="page">
-<div class="welcome">
-<h2>Withdrawal</h2>
-<p>Withdrawal requests</p>
-</div>
-<div class="card">
-<h3>Withdrawal Request</h3>
-<p>Withdrawal processing is not connected yet. No withdrawal payment can be made through this demo.</p>
-</div>
+  <div class="welcome">
+    <h2>Withdrawal</h2>
+    <p>Submit a request for administrator review</p>
+  </div>
+
+  <div class="card">
+    <h3>Withdrawal Request</h3>
+
+    <input id="withdrawAmount" type="number"
+      min="1" placeholder="Withdrawal amount (UGX)">
+
+    <select id="withdrawMethod">
+      <option value="">Select payment method</option>
+      <option value="MTN">MTN Mobile Money</option>
+      <option value="Airtel">Airtel Money</option>
+    </select>
+
+    <input id="withdrawPhone" type="tel"
+      placeholder="Your payout phone number">
+
+    <button class="primary" id="withdrawButton"
+      onclick="submitWithdrawal()">
+      SUBMIT WITHDRAWAL
+    </button>
+
+    <div class="message" id="withdrawMessage"></div>
+
+    <p class="notice">
+      Requests are subject to administrator review and verification
+      of available funds. Submission does not guarantee payment.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>My Withdrawal History</h3>
+    <div id="myWithdrawalList">
+      <p class="empty">No withdrawal requests yet.</p>
+    </div>
+  </div>
 </section>
+
 
 <section id="history" class="page">
 <div class="welcome">
@@ -537,7 +570,7 @@ if(profileLoaded===false){
 
 await loadDeposits();
 showPage("dashboard");
-
+}
 
 async function refreshProfile(){
   const {data:{user}}=await db.auth.getUser();
@@ -800,6 +833,161 @@ async function loadDeposits(){
     </div>
   `).join("");
 }
+  
+async function submitWithdrawal(){
+  const amount=Number(document.getElementById("withdrawAmount").value);
+  const method=document.getElementById("withdrawMethod").value;
+  const phone=document.getElementById("withdrawPhone").value.trim();
+  const button=document.getElementById("withdrawButton");
+
+  if(!Number.isFinite(amount)||amount<=0||!method||!phone){
+    showMessage("withdrawMessage","Enter a valid amount, payment method and phone number.");
+    return;
+  }
+
+  if(!confirm("Submit this withdrawal request for admin review?")) return;
+
+  button.disabled=true;
+  showMessage("withdrawMessage","Submitting withdrawal request...");
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user){
+    showMessage("withdrawMessage","Please log in again.");
+    button.disabled=false;
+    return;
+  }
+
+  const {error}=await db.from("withdrawals").insert({
+    user_id:user.id,
+    amount:amount,
+    payment_method:method,
+    payout_phone:phone,
+    status:"pending"
+  });
+
+  button.disabled=false;
+
+  if(error){
+    showMessage("withdrawMessage","Submission failed: "+error.message);
+    return;
+  }
+
+  showMessage("withdrawMessage","Withdrawal request submitted successfully. Await admin review.");
+
+  document.getElementById("withdrawAmount").value="";
+  await loadWithdrawals();
+}
+
+async function loadWithdrawals(){
+  const list=document.getElementById("myWithdrawalList");
+
+  const {data,error}=await db.from("withdrawals")
+    .select("amount,payment_method,payout_phone,status,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.innerHTML='<p class="empty">Unable to load withdrawal history.</p>';
+    return;
+  }
+
+  if(!data||!data.length){
+    list.innerHTML='<p class="empty">No withdrawal requests yet.</p>';
+    return;
+  }
+
+  list.innerHTML=data.map(w=>`
+    <div class="history-item">
+      <div>
+        <strong>${escapeHTML(w.payment_method)}</strong><br>
+        <small>${escapeHTML(w.payout_phone)}</small><br>
+        <small>${new Date(w.created_at).toLocaleString()}</small>
+      </div>
+      <div style="text-align:right">
+        <strong>UGX ${Number(w.amount).toLocaleString()}</strong><br>
+        <small>${escapeHTML(w.status)}</small>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function submitWithdrawal(){
+  const amount=Number(document.getElementById("withdrawAmount").value);
+  const method=document.getElementById("withdrawMethod").value;
+  const phone=document.getElementById("withdrawPhone").value.trim();
+  const button=document.getElementById("withdrawButton");
+
+  if(!Number.isFinite(amount)||amount<=0||!method||!phone){
+    showMessage("withdrawMessage","Enter a valid amount, payment method and phone number.");
+    return;
+  }
+
+  if(!confirm("Submit this withdrawal request for admin review?")) return;
+
+  button.disabled=true;
+  showMessage("withdrawMessage","Submitting withdrawal request...");
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user){
+    showMessage("withdrawMessage","Please log in again.");
+    button.disabled=false;
+    return;
+  }
+
+  const {error}=await db.from("withdrawals").insert({
+    user_id:user.id,
+    amount:amount,
+    payment_method:method,
+    payout_phone:phone,
+    status:"pending"
+  });
+
+  button.disabled=false;
+
+  if(error){
+    showMessage("withdrawMessage","Submission failed: "+error.message);
+    return;
+  }
+
+  showMessage("withdrawMessage","Withdrawal request submitted successfully. Await admin review.");
+
+  document.getElementById("withdrawAmount").value="";
+  await loadWithdrawals();
+}
+
+async function loadWithdrawals(){
+  const list=document.getElementById("myWithdrawalList");
+
+  const {data,error}=await db.from("withdrawals")
+    .select("amount,payment_method,payout_phone,status,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.innerHTML='<p class="empty">Unable to load withdrawal history.</p>';
+    return;
+  }
+
+  if(!data||!data.length){
+    list.innerHTML='<p class="empty">No withdrawal requests yet.</p>';
+    return;
+  }
+
+  list.innerHTML=data.map(w=>`
+    <div class="history-item">
+      <div>
+        <strong>${escapeHTML(w.payment_method)}</strong><br>
+        <small>${escapeHTML(w.payout_phone)}</small><br>
+        <small>${new Date(w.created_at).toLocaleString()}</small>
+      </div>
+      <div style="text-align:right">
+        <strong>UGX ${Number(w.amount).toLocaleString()}</strong><br>
+        <small>${escapeHTML(w.status)}</small>
+      </div>
+    </div>
+  `).join("");
+}
+
 
 function escapeHTML(value){
   return String(value).replace(/[&<>"']/g,c=>({
@@ -821,7 +1009,7 @@ function showPage(page,button){
   }
 
   if(page==="admin") loadAdminData();
-}
+if(page==="withdraw") loadWithdrawals();
 
 
 function collectEarnings(){
