@@ -464,7 +464,7 @@ Timer locked. Deposit at least UGX 10,000 and await admin approval.
 </div>
 
 <div class="collection-amount">
-<small>YOUR HOURLY COLLECTION REFERENCE</small>
+<small>YOUR ACCUMULATED COLLECTIONS</small>
 <strong id="collectionAmount">UGX 0</strong>
 <span id="collectionRateNote">Waiting for approved deposit</span>
 </div>
@@ -795,6 +795,9 @@ let timerInterval = null;
 let currentWalletBalance = 0;
 let collectedPeriods = new Set();
 let collectionLoading = false;
+let outstandingCollectionAmount = 0;
+let outstandingCollectionHours = 0;
+let collectionPreviewInterval = null;
 
 // ==================================
 // BEV TUK REFERRAL SYSTEM
@@ -1293,36 +1296,131 @@ async function loadMember(){
 
   showPage("dashboard");
 }
-  async function loadHourlyCollectionReference(){
+  
+async function loadHourlyCollectionReference(startedAt){
 
-  const {data:{user}}=await db.auth.getUser();
-  if(!user)return;
+  const {data:{user}} = await db.auth.getUser();
+  if(!user || !startedAt)return;
 
-  const amountDisplay=document.getElementById("collectionAmount");
-  const note=document.getElementById("collectionRateNote");
+  const amountDisplay =
+    document.getElementById("collectionAmount");
 
-  const {data,error}=await db
-    .from("deposits")
-    .select("amount")
-    .eq("user_id",user.id)
-    .ilike("status","approved");
+  const note =
+    document.getElementById("collectionRateNote");
 
-  if(error){
-    console.error("Deposit calculation error:",error.message);
+  const button =
+    document.getElementById("collectBtn");
+
+  const start = new Date(startedAt).getTime();
+
+  const [depositResult, transactionResult] =
+    await Promise.all([
+
+      db.from("deposits")
+        .select("amount,reviewed_at,created_at")
+        .eq("user_id",user.id)
+        .eq("status","approved"),
+
+      db.from("bev_wallet_transactions")
+        .select("collection_hour")
+        .eq("user_id",user.id)
+        .eq("transaction_type","hourly_collection")
+        .not("collection_hour","is",null)
+
+    ]);
+
+  if(depositResult.error || transactionResult.error){
+
     amountDisplay.textContent="Unavailable";
-    note.textContent="Unable to verify approved deposits";
+    note.textContent="Unable to verify collections";
+    button.disabled=true;
+
+    console.error(
+      depositResult.error || transactionResult.error
+    );
+
     return;
   }
 
-  const approvedTotal=(data||[]).reduce(
-    (sum,d)=>sum+Number(d.amount),0
+  const deposits=depositResult.data||[];
+
+  const completedHours=Math.floor(
+    (Date.now()-start)/3600000
   );
 
-  if(approvedTotal<=0){
-    amountDisplay.textContent="UGX 0";
-    note.textContent="No approved deposits found";
-    return;
+  collectedHours=new Set(
+    (transactionResult.data||[]).map(row=>{
+
+      const period=new Date(row.collection_hour).getTime();
+
+      return Math.round((period-start)/3600000);
+
+    })
+  );
+
+  let totalAmount=0;
+  let pendingHours=0;
+
+  for(let hour=1;hour<=completedHours;hour++){
+
+    if(collectedHours.has(hour))continue;
+
+    const period=start+(hour*3600000);
+
+    const eligibleDeposits=deposits.reduce(
+      (sum,d)=>{
+
+        const approvedAt=new Date(
+          d.reviewed_at||d.created_at
+        ).getTime();
+
+        return approvedAt<=period
+          ?sum+Number(d.amount)
+          :sum;
+
+      },0
+    );
+
+    if(eligibleDeposits<10000)continue;
+
+    const hourlyAmount=
+      Math.round(eligibleDeposits*0.05*100)/100;
+
+    totalAmount+=hourlyAmount;
+    pendingHours++;
   }
+
+  outstandingCollectionHours=pendingHours;
+
+  outstandingCollectionAmount=totalAmount;
+
+  amountDisplay.textContent=
+    "UGX "+totalAmount.toLocaleString();
+
+  if(pendingHours>0){
+
+    note.textContent=
+      pendingHours+
+      " completed hour(s) waiting for collection";
+
+    button.textContent=
+      "COLLECT ALL · UGX "+
+      totalAmount.toLocaleString();
+
+    button.disabled=collectionLoading;
+
+  }else{
+
+    note.textContent=
+      "No outstanding completed collections";
+
+    button.textContent="COLLECT";
+
+    button.disabled=true;
+  }
+
+}
+
 
   // Reference calculation: UGX 500 per UGX 10,000
   const hourlyReference=approvedTotal*0.05;
@@ -1364,7 +1462,6 @@ async function refreshProfile(){
   }
 
   currentProfile=data;
-  await loadHourlyCollectionReference();
 
   document.getElementById("accountStatus").textContent=
     data.is_active?"Active":"Not Active";
@@ -1535,60 +1632,141 @@ async function suspendMember(memberId,suspend){
 // HOURLY COLLECTION TIMER
 // ==================================
 
+
 async function stopAccountTimer(){
 
   if(timerInterval)clearInterval(timerInterval);
-  timerInterval=null;
+  if(previewRefreshInterval)clearInterval(previewRefreshInterval);
 
-  collectedPeriods=new Set();
+  timerInterval=null;
+  previewRefreshInterval=null;
+
+  collectedHours=new Set();
+
+  outstandingCollectionHours=0;
+  outstandingCollectionAmount=0;
 
   document.getElementById("timer").textContent="60:00";
+
+  document.querySelector(".timer-label").textContent=
+    "TIME LEFT";
+
   document.getElementById("timerStatus").textContent=
     "Timer locked. Awaiting verified admin approval.";
 
-  const button=document.getElementById("collectBtn");
-  button.disabled=true;
+  document.getElementById("collectionAmount").textContent=
+    "UGX 0";
 
-  // Reset the circular progress ring
+  document.getElementById("collectionRateNote").textContent=
+    "Waiting for approved deposit";
+
+  const button=document.getElementById("collectBtn");
+
+  button.disabled=true;
+  button.textContent="COLLECT";
+
   const ring=document.getElementById("timerRing");
+
   if(ring){
     ring.style.strokeDashoffset="534.07";
   }
 }
 
+
+
 async function startAccountTimer(startedAt){
 
   if(timerInterval)clearInterval(timerInterval);
+  if(previewRefreshInterval)clearInterval(previewRefreshInterval);
+
   timerInterval=null;
-
-  const {data:{user}}=await db.auth.getUser();
-  if(!user)return;
-
-  const {data,error}=await db
-    .from("bev_wallet_transactions")
-    .select("collection_hour")
-    .eq("user_id",user.id);
-
-  if(error){
-    document.getElementById("timerStatus").textContent=
-      "Unable to check collection history. Please refresh.";
-    document.getElementById("collectBtn").disabled=true;
-    console.error(error.message);
-    return;
-  }
-
-  collectedPeriods=new Set(
-    (data||[]).map(row=>new Date(row.collection_hour).getTime())
-  );
+  previewRefreshInterval=null;
 
   const start=new Date(startedAt).getTime();
 
   if(!Number.isFinite(start)){
     document.getElementById("timerStatus").textContent=
-      "Invalid activation time. Please contact support.";
+      "Invalid activation time.";
     document.getElementById("collectBtn").disabled=true;
     return;
   }
+
+  await loadHourlyCollectionReference(startedAt);
+
+  function render(){
+
+    const now=Date.now();
+
+    const completedHours=Math.floor(
+      (now-start)/3600000
+    );
+
+    const button=document.getElementById("collectBtn");
+    const ring=document.getElementById("timerRing");
+
+    if(outstandingCollectionHours>0){
+
+      document.getElementById("timer").textContent=
+        String(outstandingCollectionHours).padStart(2,"0");
+
+      document.querySelector(".timer-label").textContent=
+        "HOURS READY";
+
+      ring.style.strokeDashoffset="0";
+
+      document.getElementById("timerStatus").textContent=
+        outstandingCollectionHours+
+        " completed eligible hours are waiting. Collect them together.";
+
+      button.disabled=
+        collectionLoading ||
+        outstandingCollectionAmount<=0;
+
+    }else{
+
+      const nextPeriod=
+        start+((completedHours+1)*3600000);
+
+      const remainingMs=Math.max(0,nextPeriod-now);
+
+      const remaining=Math.ceil(remainingMs/1000);
+
+      const mins=Math.floor(remaining/60);
+      const secs=remaining%60;
+
+      document.getElementById("timer").textContent=
+        String(mins).padStart(2,"0")+":"+
+        String(secs).padStart(2,"0");
+
+      document.querySelector(".timer-label").textContent=
+        "TIME LEFT";
+
+      const progress=1-(remainingMs/3600000);
+
+      ring.style.strokeDashoffset=
+        534.07*(1-progress);
+
+      document.getElementById("timerStatus").textContent=
+        "Account active. Waiting for the next hourly period.";
+
+      button.disabled=true;
+    }
+  }
+
+  render();
+
+  timerInterval=setInterval(render,1000);
+
+  // Refresh accumulated collections every 30 seconds
+  previewRefreshInterval=setInterval(async()=>{
+
+    await loadHourlyCollectionReference(startedAt);
+    render();
+
+  },30000);
+
+}
+
 
   function render(){
 
@@ -1980,15 +2158,21 @@ async function showPage(page,button){
 // COLLECT EARNINGS
 // ==================================
 
+
 async function collectEarnings(){
 
   if(collectionLoading)return;
+
+  if(outstandingCollectionAmount<=0){
+    alert("No completed collections are currently available.");
+    return;
+  }
 
   const button=document.getElementById("collectBtn");
 
   collectionLoading=true;
   button.disabled=true;
-  button.textContent="COLLECTING...";
+  button.textContent="COLLECTING ALL...";
 
   try{
 
@@ -1996,9 +2180,7 @@ async function collectEarnings(){
       "collect_bev_hourly_earnings"
     );
 
-    if(error){
-      throw error;
-    }
+    if(error)throw error;
 
     const result=Array.isArray(data)?data[0]:data;
 
@@ -2008,20 +2190,21 @@ async function collectEarnings(){
 
     const amount=Number(result.collected_amount);
 
-    if(!Number.isFinite(amount)){
-      throw new Error("The server returned an invalid collection amount.");
+    if(!Number.isFinite(amount)||amount<=0){
+      throw new Error("Invalid collection amount.");
     }
-
-    collectedPeriods.add(
-      new Date(result.collection_period).getTime()
-    );
 
     await loadWalletBalance();
 
+    await loadHourlyCollectionReference(
+      currentProfile.activation_started_at
+    );
+
     alert(
-      "Collection successful!\n\n"+
-      "Credited: UGX "+amount.toLocaleString()+"\n"+
-      "Wallet balance: UGX "+
+      "COLLECTION SUCCESSFUL!\n\n"+
+      "Total credited: UGX "+
+      amount.toLocaleString()+"\n\n"+
+      "Updated wallet: UGX "+
       currentWalletBalance.toLocaleString()
     );
 
@@ -2032,7 +2215,6 @@ async function collectEarnings(){
   }finally{
 
     collectionLoading=false;
-    button.textContent="COLLECT";
 
     if(currentProfile &&
        currentProfile.is_active &&
@@ -2045,10 +2227,11 @@ async function collectEarnings(){
     }else{
 
       button.disabled=true;
-
     }
+
   }
 }
+
 
 // ==================================
 // LOGOUT
