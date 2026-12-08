@@ -685,11 +685,10 @@ async function copyReferralLink(){
 }
 
 
-
 let currentWalletBalance = 0;
-let timerInterval = null;
 let collectedPeriods = new Set();
 let collectionLoading = false;
+
 
 async function loadWalletBalance(){
 
@@ -1040,30 +1039,38 @@ async function loadAdminData(){
 
 async function loadMember(){
 
-  const {data:{user}}=await db.auth.getUser();
+  const {data:{user}} = await db.auth.getUser();
 
-  if(!user)return;
+  if(!user) return;
 
-  document.getElementById("authScreen").style.display="none";
-  document.getElementById("app").style.display="block";
-  document.getElementById("bottomNav").style.display="flex";
-  document.getElementById("headerStatus").textContent="● MEMBER ACCOUNT";
+  document.getElementById("authScreen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("bottomNav").style.display = "flex";
+  document.getElementById("headerStatus").textContent = "● MEMBER ACCOUNT";
 
-  currentWalletBalance=0;
+  // Reset wallet display
+  currentWalletBalance = 0;
   updateBalanceDisplay();
 
+  // Check administrator access
   await checkAdminAccess();
 
-  const profileLoaded=await refreshProfile();
+  // Load wallet balance
+  await loadWalletBalance();
 
-  if(profileLoaded===false){
+  // Load member profile and activation status
+  const profileLoaded = await refreshProfile();
+
+  if(profileLoaded === false){
     await db.auth.signOut();
     return;
   }
 
+  // Load member transactions
   await loadDeposits();
   await loadWithdrawals();
 
+  // Open dashboard
   showPage("dashboard");
 }
 
@@ -1650,52 +1657,37 @@ async function loadWithdrawals(){
 // PAGE NAVIGATION
 // ==================================
 
+
 function showPage(page,button){
 
-  const target=document.getElementById(page);
+  const target = document.getElementById(page);
 
-  if(!target)return;
+  if(!target) return;
 
-  if(page==="admin"){
-    checkAdminAccess().then(isAdmin=>{
-      if(!isAdmin){
-        alert("Administrator access required.");
-        showPage("dashboard");
-        return;
-      }
-      loadAdminData();
-    });
-  }
-
-  document.querySelectorAll(".page").forEach(p=>{
-    p.classList.remove("active");
+  // Hide all pages
+  document.querySelectorAll(".page").forEach(section=>{
+    section.style.display = "none";
   });
 
-  target.classList.add("active");
+  // Show selected page
+  target.style.display = "block";
 
-  document.querySelectorAll("nav button").forEach(b=>{
-    b.classList.remove("active");
+  // Update active navigation buttons
+  document.querySelectorAll(".nav-btn").forEach(btn=>{
+    btn.classList.remove("active");
   });
 
   if(button){
     button.classList.add("active");
-  }else{
-
-    const index=["dashboard","deposit","withdraw","history"].indexOf(page);
-
-    if(index>=0){
-      document.querySelectorAll("#bottomNav button")[index]
-        .classList.add("active");
-    }else if(page==="admin"){
-      document.getElementById("adminNavButton").classList.add("active");
-    }
   }
 
-  if(page==="withdraw"){
-    updateBalanceDisplay();
-    loadWithdrawals();
-  }
+  // Scroll to top
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
+
 
 
 async function collectEarnings(){
