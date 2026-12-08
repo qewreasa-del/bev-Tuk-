@@ -350,10 +350,11 @@ async function refreshProfile(){
     .select("username,phone,is_active,activation_started_at")
     .eq("id",user.id).single();
 
-  if(error){
-    showMessage("timerStatus","Unable to load account status. Please refresh.");
-    return;
-  }
+if(error){
+  showMessage("timerStatus","Database error: "+error.message+" | Code: "+error.code);
+  console.error("Profile loading error:",error);
+  return;
+}
 
   currentProfile=data;
   document.getElementById("accountStatus").textContent=data.is_active?"Active":"Not Active";
