@@ -685,9 +685,35 @@ async function copyReferralLink(){
 }
 
 
-// No wallet ledger is connected yet.
-// Therefore the available balance remains zero.
+
 let currentWalletBalance = 0;
+let timerInterval = null;
+let collectedPeriods = new Set();
+let collectionLoading = false;
+
+async function loadWalletBalance(){
+
+  const {data:{user}} = await db.auth.getUser();
+
+  if(!user)return;
+
+  const {data,error} = await db
+    .from("bev_wallet_transactions")
+    .select("amount")
+    .eq("user_id",user.id);
+
+  if(error){
+    console.error("Wallet loading error:",error.message);
+    return;
+  }
+
+  currentWalletBalance = (data||[]).reduce(
+    (total,transaction)=>total+Number(transaction.amount),0
+  );
+
+  updateBalanceDisplay();
+}
+
 
 // ==================================
 // GENERAL FUNCTIONS
@@ -1242,58 +1268,100 @@ async function suspendMember(memberId,suspend){
   await loadAdminData();
 }
 
-// ==================================
-// ACCOUNT TIMER
-// ==================================
 
-function stopAccountTimer(){
+async function stopAccountTimer(){
 
   if(timerInterval)clearInterval(timerInterval);
-
   timerInterval=null;
 
-  document.getElementById("timer").textContent="60:00";
+  collectedPeriods=new Set();
 
+  document.getElementById("timer").textContent="60:00";
   document.getElementById("timerStatus").textContent=
     "Timer locked. Awaiting verified admin approval.";
 
   document.getElementById("collectBtn").disabled=true;
 }
 
-function startAccountTimer(startedAt){
+async function startAccountTimer(startedAt){
 
   if(timerInterval)clearInterval(timerInterval);
+  timerInterval=null;
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user)return;
+
+  const {data,error}=await db
+    .from("bev_wallet_transactions")
+    .select("collection_hour")
+    .eq("user_id",user.id);
+
+  if(error){
+    document.getElementById("timerStatus").textContent=
+      "Unable to check collection history. Please refresh.";
+    document.getElementById("collectBtn").disabled=true;
+    console.error(error.message);
+    return;
+  }
+
+  collectedPeriods=new Set(
+    (data||[]).map(row=>new Date(row.collection_hour).getTime())
+  );
+
+  const start=new Date(startedAt).getTime();
 
   function render(){
 
-    const start=new Date(startedAt).getTime();
-    const elapsed=Math.floor((Date.now()-start)/1000);
-    const remaining=Math.max(0,3600-elapsed);
+    const now=Date.now();
+    const completedHours=Math.floor((now-start)/3600000);
 
-    const mins=Math.floor(remaining/60);
-    const secs=remaining%60;
+    let nextMissing=null;
 
-    document.getElementById("timer").textContent=
-      String(mins).padStart(2,"0")+":"+
-      String(secs).padStart(2,"0");
+    for(let n=1;n<=completedHours;n++){
 
-    if(remaining>0){
+      const period=start+(n*3600000);
+
+      if(!collectedPeriods.has(period)){
+        nextMissing=period;
+        break;
+      }
+    }
+
+    const button=document.getElementById("collectBtn");
+
+    if(nextMissing!==null){
+
+      document.getElementById("timer").textContent="00:00";
 
       document.getElementById("timerStatus").textContent=
-        "Account active — first hourly countdown running.";
+        "An hourly collection is ready. Tap COLLECT.";
+
+      button.disabled=collectionLoading;
 
     }else{
 
-      document.getElementById("timerStatus").textContent=
-        "Hourly period reached. Payout system still requires verification and funding.";
+      const nextPeriod=start+((completedHours+1)*3600000);
+      const remaining=Math.max(0,Math.ceil((nextPeriod-now)/1000));
 
+      const mins=Math.floor(remaining/60);
+      const secs=remaining%60;
+
+      document.getElementById("timer").textContent=
+        String(mins).padStart(2,"0")+":"+
+        String(secs).padStart(2,"0");
+
+      document.getElementById("timerStatus").textContent=
+        "Account active. Waiting for the next hourly period.";
+
+      button.disabled=true;
     }
   }
 
   render();
-
   timerInterval=setInterval(render,1000);
 }
+
 
 // ==================================
 // SUBMIT DEPOSIT
@@ -1629,16 +1697,73 @@ function showPage(page,button){
   }
 }
 
-// ==================================
-// COLLECTION PLACEHOLDER
-// ==================================
 
-function collectEarnings(){
+async function collectEarnings(){
 
-  alert(
-    "Collection is not enabled yet. A verified, funded payout system must be connected first."
-  );
+  if(collectionLoading)return;
+
+  const button=document.getElementById("collectBtn");
+
+  collectionLoading=true;
+  button.disabled=true;
+  button.textContent="COLLECTING...";
+
+  try{
+
+    const {data,error}=await db.rpc(
+      "collect_bev_hourly_earnings"
+    );
+
+    if(error){
+      throw error;
+    }
+
+    const result=Array.isArray(data)?data[0]:data;
+
+    if(!result){
+      throw new Error("No collection result was returned.");
+    }
+
+    const amount=Number(result.collected_amount);
+
+    collectedPeriods.add(
+      new Date(result.collection_period).getTime()
+    );
+
+    await loadWalletBalance();
+
+    alert(
+      "Collection successful!\n\n"+
+      "Credited: UGX "+amount.toLocaleString()+"\n"+
+      "Wallet balance: UGX "+
+      currentWalletBalance.toLocaleString()
+    );
+
+  }catch(error){
+
+    alert("Collection failed: "+error.message);
+
+  }finally{
+
+    collectionLoading=false;
+    button.textContent="COLLECT";
+
+    if(currentProfile &&
+       currentProfile.is_active &&
+       currentProfile.activation_started_at){
+
+      await startAccountTimer(
+        currentProfile.activation_started_at
+      );
+
+    }else{
+
+      button.disabled=true;
+
+    }
+  }
 }
+
 
 // ==================================
 // LOGOUT
