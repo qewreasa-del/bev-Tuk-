@@ -1,1 +1,1538 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEV TUK | Smart Digital Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#070D1B;
+--panel:#111D32;
+--cyan:#36D9F5;
+--green:#31E6A0;
+--white:#F4F8FF;
+--muted:#91A4BD;
+--border:#294765;
+}
+body{
+background:radial-gradient(circle at top,#183554,#070D1B 65%);
+color:var(--white);
+font-family:Arial,sans-serif;
+min-height:100vh;
+padding-bottom:90px;
+}
+header{
+padding:22px 18px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#091426;
+border-bottom:1px solid var(--border);
+}
+.logo{
+font-size:25px;
+font-weight:900;
+letter-spacing:3px;
+color:var(--cyan);
+}
+.status{
+font-size:10px;
+color:var(--green);
+border:1px solid #31E6A055;
+padding:8px 11px;
+border-radius:25px;
+}
+main{padding:15px 17px}
+.welcome{margin:17px 0 22px}
+.welcome h2{
+font-size:24px;
+color:var(--cyan);
+margin-bottom:8px;
+}
+.welcome p{font-size:13px;color:var(--muted)}
+.card{
+background:linear-gradient(145deg,#182A46,#0E192D);
+border:1px solid var(--border);
+border-radius:19px;
+padding:20px;
+margin-bottom:16px;
+box-shadow:0 12px 30px #0005;
+}
+h3{
+font-size:17px;
+color:var(--cyan);
+margin-bottom:15px;
+}
+.card p{font-size:13px;line-height:1.7;color:#C2D0E2}
+input,select{
+width:100%;
+padding:15px;
+margin:8px 0;
+border:1px solid #344A68;
+border-radius:11px;
+background:#091426;
+color:white;
+font-size:14px;
+outline:none;
+}
+input:focus,select:focus{border-color:var(--cyan)}
+button{
+width:100%;
+padding:15px;
+border:0;
+border-radius:12px;
+font-size:14px;
+font-weight:800;
+cursor:pointer;
+margin-top:10px;
+}
+.primary,.collect{
+background:linear-gradient(100deg,var(--cyan),var(--green));
+color:#061322;
+}
+.secondary{background:#203650;color:var(--white)}
+.balance-label{font-size:13px;color:var(--muted)}
+.balance{
+font-size:32px;
+font-weight:900;
+color:var(--cyan);
+margin:12px 0;
+}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{
+background:#091629;
+padding:14px;
+border-radius:13px;
+border:1px solid #263F5D;
+}
+.stat span{font-size:10px;color:var(--muted)}
+.stat strong{
+display:block;
+color:var(--green);
+margin-top:8px;
+font-size:15px;
+}
+.timer-card{text-align:center}
+.timer{
+font-size:51px;
+font-weight:900;
+color:var(--cyan);
+margin:20px 0;
+font-variant-numeric:tabular-nums;
+}
+.timer-note{font-size:12px;color:var(--muted)}
+.rate{color:var(--green);font-weight:bold;margin:15px 0}
+button:disabled{
+background:#34445B;
+color:#9BAABD;
+cursor:not-allowed;
+}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.deposit{background:var(--cyan);color:#061322}
+.withdraw{background:var(--green);color:#061322}
+.page{display:none}
+.page.active{display:block}
+.message{
+font-size:12px;
+color:var(--green);
+line-height:1.6;
+margin-top:12px;
+}
+.error-message{color:#FF7777}
+.notice{
+font-size:11px;
+color:#AABBD0;
+line-height:1.7;
+margin-top:12px;
+}
+.history-item{
+padding:14px 0;
+border-bottom:1px solid #293F59;
+display:flex;
+justify-content:space-between;
+gap:10px;
+font-size:13px;
+}
+.history-item small{color:var(--muted);font-size:11px}
+.history-item strong{color:var(--cyan)}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#091426;
+border-top:1px solid #294765;
+display:flex;
+justify-content:space-around;
+padding:10px 3px 16px;
+z-index:10;
+}
+nav button{
+background:none;
+color:var(--muted);
+font-size:10px;
+padding:5px 2px;
+margin:0;
+width:20%;
+}
+nav button.active{color:var(--cyan)}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+#authScreen{display:none}
+.auth-switch{
+color:var(--cyan);
+text-align:center;
+margin-top:18px;
+font-size:13px;
+cursor:pointer;
+}
+#app{display:none}
+@media(max-width:380px){
+.timer{font-size:42px}
+.balance{font-size:28px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">BEV TUK</div>
+<div class="status" id="headerStatus">● SECURE PLATFORM</div>
+</header>
+
+<main>
+
+<!-- LOGIN AND REGISTRATION -->
+<section id="authScreen">
+
+<div class="welcome">
+<h2 id="authTitle">WELCOME TO BEV TUK</h2>
+<p id="authSubtitle">Create your member account</p>
+</div>
+
+<div class="card" id="registerFields">
+<h3>Member Registration</h3>
+<input id="regUsername" placeholder="Choose username">
+<input id="regPhone" type="tel" placeholder="Phone number e.g. 07XXXXXXXX">
+<input id="regPassword" type="password" placeholder="Create password">
+<input id="regConfirm" type="password" placeholder="Confirm password">
+<button class="primary" onclick="registerMember()">CREATE ACCOUNT</button>
+</div>
+
+<div class="card" id="loginFields" style="display:none">
+<h3>Member Login</h3>
+<input id="loginPhone" type="tel" placeholder="Phone number">
+<input id="loginPassword" type="password" placeholder="Password">
+<button class="primary" onclick="loginMember()">LOGIN</button>
+</div>
+
+<div class="message" id="authMessage"></div>
+
+<div class="auth-switch" id="authSwitch" onclick="toggleAuth()">
+Already have an account? Login
+</div>
+
+<p class="notice">
+Use a phone number you control. This login method does not verify phone ownership by SMS.
+</p>
+
+</section>
+
+<!-- APPLICATION -->
+<div id="app">
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page">
+
+<div class="welcome">
+<h2>Welcome to BEV TUK</h2>
+<p>Your smart digital account dashboard</p>
+</div>
+
+<div class="card">
+<div class="balance-label">Available Wallet Balance</div>
+<div class="balance" id="walletBalance">UGX 0</div>
+
+<div class="stats">
+<div class="stat">
+<span>Account Status</span>
+<strong id="accountStatus">Not Active</strong>
+</div>
+<div class="stat">
+<span>Deposit Status</span>
+<strong id="depositStatus">No Deposit</strong>
+</div>
+</div>
+</div>
+
+<div class="card timer-card">
+<h3>Hourly Collection Timer</h3>
+<div class="timer" id="timer">60:00</div>
+
+<div class="timer-note" id="timerStatus">
+Timer locked. Deposit at least UGX 10,000 and await admin approval.
+</div>
+
+<div class="rate">Proposed rate: UGX 500 / hour per UGX 10,000</div>
+
+<button class="collect" id="collectBtn" disabled onclick="collectEarnings()">
+COLLECT
+</button>
+
+<p class="notice">
+The displayed rate is illustrative, not guaranteed income. No payout or collection is enabled by this demo.
+</p>
+</div>
+
+<div class="action-grid">
+<button class="deposit" onclick="showPage('deposit',this)">＋ DEPOSIT</button>
+<button class="withdraw" onclick="showPage('withdraw',this)">－ WITHDRAW</button>
+</div>
+
+</section>
+
+<!-- DEPOSIT -->
+<section id="deposit" class="page">
+
+<div class="welcome">
+<h2>Deposit</h2>
+<p>Submit your payment for admin verification</p>
+</div>
+
+<div class="card">
+<h3>Deposit Request</h3>
+
+<input id="depositAmount" type="number" min="10000" placeholder="Amount (minimum UGX 10,000)">
+
+<select id="depositMethod">
+<option value="">Select payment method</option>
+<option value="MTN">MTN Mobile Money</option>
+<option value="Airtel">Airtel Money</option>
+</select>
+
+<input id="depositPhone" type="tel" placeholder="Sender phone number">
+<input id="depositReference" placeholder="Transaction ID">
+
+<button class="primary" id="depositButton" onclick="submitDeposit()">SUBMIT DEPOSIT</button>
+
+<div class="message" id="depositMessage"></div>
+
+<p class="notice">
+Your request will remain pending until an administrator verifies the payment. Submitting a request does not activate your timer.
+</p>
+</div>
+
+</section>
+
+<!-- WITHDRAWAL -->
+<section id="withdraw" class="page">
+
+<div class="welcome">
+<h2>Withdrawal</h2>
+<p>Submit a request for administrator review</p>
+</div>
+
+<div class="card">
+<h3>Withdrawal Request</h3>
+
+<div class="balance-label">Available Balance</div>
+<div class="balance" id="withdrawBalance">UGX 0</div>
+
+<input
+id="withdrawAmount"
+type="number"
+min="5000"
+step="500"
+placeholder="Minimum withdrawal UGX 5,000"
+>
+
+<select id="withdrawMethod">
+<option value="">Select payment method</option>
+<option value="MTN">MTN Mobile Money</option>
+<option value="Airtel">Airtel Money</option>
+</select>
+
+<input
+id="withdrawAccountName"
+type="text"
+placeholder="Mobile Money Account Name"
+>
+
+<input
+id="withdrawPhone"
+type="tel"
+placeholder="Your payout phone number"
+>
+
+<button
+class="primary"
+id="withdrawButton"
+onclick="submitWithdrawal()"
+>
+SUBMIT WITHDRAWAL
+</button>
+
+<div class="message" id="withdrawMessage"></div>
+
+<p class="notice">
+Minimum withdrawal is UGX 5,000. Requests are subject to administrator review and verification of available funds.
+</p>
+</div>
+
+<div class="card">
+<h3>My Withdrawal History</h3>
+<div id="myWithdrawalList">
+<p class="empty">No withdrawal requests yet.</p>
+</div>
+</div>
+
+</section>
+
+<!-- TRANSACTION HISTORY -->
+<section id="history" class="page">
+
+<div class="welcome">
+<h2>Transaction History</h2>
+<p>Your deposit requests</p>
+</div>
+
+<div class="card">
+<h3>Recent Deposits</h3>
+<div id="historyList">
+<p class="empty">No deposits yet.</p>
+</div>
+</div>
+
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="admin" class="page">
+
+<div class="welcome">
+<h2>Admin Dashboard</h2>
+<p>Manage BEV TUK members and deposits</p>
+</div>
+
+<div class="card">
+<h3>Platform Overview</h3>
+<div class="stats">
+
+<div class="stat">
+<span>Total Members</span>
+<strong id="adminMembers">0</strong>
+</div>
+
+<div class="stat">
+<span>Pending Deposits</span>
+<strong id="adminPending">0</strong>
+</div>
+
+</div>
+</div>
+
+<div class="card">
+<h3>Pending Deposit Requests</h3>
+<div id="adminDepositList">
+<p class="empty">Loading deposits...</p>
+</div>
+</div>
+
+<div class="card">
+<h3>Withdrawal Requests</h3>
+
+<div class="stats">
+<div class="stat">
+<span>Pending Withdrawals</span>
+<strong id="adminWithdrawalPending">0</strong>
+</div>
+
+<div class="stat">
+<span>Total Requests</span>
+<strong id="adminWithdrawalTotal">0</strong>
+</div>
+</div>
+
+<div id="adminWithdrawalList" style="margin-top:15px">
+<p class="empty">Loading withdrawal requests...</p>
+</div>
+</div>
+
+<div class="card">
+<h3>Registered Members</h3>
+<div id="adminMemberList">
+<p class="empty">Loading members...</p>
+</div>
+</div>
+
+<div class="card">
+<button class="secondary" onclick="logoutMember()">LOG OUT</button>
+</div>
+
+</section>
+
+</div>
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav id="bottomNav" style="display:none">
+
+<button class="active" onclick="showPage('dashboard',this)">
+<span>⌂</span>Home
+</button>
+
+<button onclick="showPage('deposit',this)">
+<span>＋</span>Deposit
+</button>
+
+<button onclick="showPage('withdraw',this)">
+<span>－</span>Withdraw
+</button>
+
+<button onclick="showPage('history',this)">
+<span>▤</span>History
+</button>
+
+<button id="adminNavButton" style="display:none" onclick="showPage('admin',this)">
+<span>⚙</span>Admin
+</button>
+
+</nav>
+
+<script>
+// ==================================
+// SUPABASE CONNECTION
+// ==================================
+
+const SUPABASE_URL = "https://uhibwqksumgxpyyarujk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vCFZPLhCJey2-tQCoa0Ovw_eWETBpFt";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let isRegister = true;
+let currentProfile = null;
+let timerInterval = null;
+
+// No wallet ledger is connected yet.
+// Therefore the available balance remains zero.
+let currentWalletBalance = 0;
+
+// ==================================
+// GENERAL FUNCTIONS
+// ==================================
+
+function normalizePhone(phone){
+  return phone.replace(/\D/g,"");
+}
+
+function loginEmail(phone){
+  return "bev" + normalizePhone(phone) + "@accounts.bevtuk.com";
+}
+
+function showMessage(id,message,isError=false){
+  const element=document.getElementById(id);
+  if(!element)return;
+
+  element.textContent=message;
+  element.classList.toggle("error-message",isError);
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function updateBalanceDisplay(){
+  const formatted="UGX "+Number(currentWalletBalance).toLocaleString();
+
+  document.getElementById("walletBalance").textContent=formatted;
+  document.getElementById("withdrawBalance").textContent=formatted;
+}
+
+// ==================================
+// LOGIN AND REGISTRATION
+// ==================================
+
+function toggleAuth(){
+  isRegister=!isRegister;
+
+  document.getElementById("registerFields").style.display=
+    isRegister?"block":"none";
+
+  document.getElementById("loginFields").style.display=
+    isRegister?"none":"block";
+
+  document.getElementById("authTitle").textContent=
+    isRegister?"WELCOME TO BEV TUK":"MEMBER LOGIN";
+
+  document.getElementById("authSubtitle").textContent=
+    isRegister?"Create your member account":"Sign in to your account";
+
+  document.getElementById("authSwitch").textContent=
+    isRegister
+    ?"Already have an account? Login"
+    :"New member? Create account";
+
+  showMessage("authMessage","");
+}
+
+async function registerMember(){
+
+  const username=document.getElementById("regUsername").value.trim();
+  const phone=document.getElementById("regPhone").value.trim();
+  const password=document.getElementById("regPassword").value;
+  const confirmPassword=document.getElementById("regConfirm").value;
+  const digits=normalizePhone(phone);
+
+  if(username.length<3 || digits.length<9 || password.length<8){
+    showMessage(
+      "authMessage",
+      "Enter a username (at least 3 characters), valid phone number and password (at least 8 characters).",
+      true
+    );
+    return;
+  }
+
+  if(password!==confirmPassword){
+    showMessage("authMessage","Passwords do not match.",true);
+    return;
+  }
+
+  showMessage("authMessage","Creating your account...");
+
+  try{
+
+    const email=loginEmail(phone);
+
+    const {data,error}=await db.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{
+          username,
+          phone:digits
+        }
+      }
+    });
+
+    if(error){
+      showMessage("authMessage",error.message,true);
+      return;
+    }
+
+    if(!data.session){
+      const signed=await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if(signed.error){
+        showMessage(
+          "authMessage",
+          "Account created. Please switch to Login and sign in."
+        );
+        return;
+      }
+    }
+
+    await loadMember();
+
+  }catch(error){
+    showMessage("authMessage",error.message,true);
+  }
+}
+
+async function loginMember(){
+
+  const phone=document.getElementById("loginPhone").value.trim();
+  const password=document.getElementById("loginPassword").value;
+
+  if(normalizePhone(phone).length<9 || !password){
+    showMessage("authMessage","Enter your phone number and password.",true);
+    return;
+  }
+
+  showMessage("authMessage","Signing in...");
+
+  const {error}=await db.auth.signInWithPassword({
+    email:loginEmail(phone),
+    password
+  });
+
+  if(error){
+    showMessage(
+      "authMessage",
+      "Login failed. Check your phone number and password.",
+      true
+    );
+    return;
+  }
+
+  await loadMember();
+}
+
+// ==================================
+// ADMIN ACCESS
+// ==================================
+
+async function checkAdminAccess(){
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user)return false;
+
+  const {data,error}=await db.from("admin_users")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  const isAdmin=!error && !!data;
+
+  document.getElementById("adminNavButton").style.display=
+    isAdmin?"block":"none";
+
+  return isAdmin;
+}
+
+async function loadAdminData(){
+
+  const isAdmin=await checkAdminAccess();
+
+  if(!isAdmin){
+    alert("Administrator access required.");
+    showPage("dashboard");
+    return;
+  }
+
+  const [membersResult,depositsResult,withdrawalsResult]=
+    await Promise.all([
+
+      db.from("profiles")
+        .select("id,username,phone,is_active,is_suspended,suspension_reason"),
+
+      db.from("deposits")
+        .select("id,user_id,amount,payment_method,transaction_reference,status,created_at")
+        .order("created_at",{ascending:false}),
+
+      db.from("withdrawals")
+        .select("id,user_id,amount,payment_method,account_name,payout_phone,status,created_at")
+        .order("created_at",{ascending:false})
+
+    ]);
+
+  if(
+    membersResult.error ||
+    depositsResult.error ||
+    withdrawalsResult.error
+  ){
+    alert("Could not load admin data. Check database permissions.");
+    return;
+  }
+
+  const members=membersResult.data||[];
+  const deposits=depositsResult.data||[];
+  const withdrawals=withdrawalsResult.data||[];
+
+  const pending=deposits.filter(d=>d.status==="pending");
+
+  const pendingWithdrawals=
+    withdrawals.filter(w=>w.status==="pending");
+
+  document.getElementById("adminMembers").textContent=members.length;
+  document.getElementById("adminPending").textContent=pending.length;
+
+  document.getElementById("adminWithdrawalPending").textContent=
+    pendingWithdrawals.length;
+
+  document.getElementById("adminWithdrawalTotal").textContent=
+    withdrawals.length;
+
+  // DEPOSIT REQUESTS
+  document.getElementById("adminDepositList").innerHTML=
+    pending.length
+    ?pending.map(d=>`
+      <div class="history-item">
+        <div>
+          <strong>UGX ${Number(d.amount).toLocaleString()}</strong><br>
+          <small>${escapeHTML(d.payment_method)} ·
+          ${escapeHTML(d.transaction_reference)}</small>
+        </div>
+        <div>
+          <button class="primary"
+            onclick="reviewDeposit('${d.id}','approved')">APPROVE</button>
+          <button class="secondary"
+            onclick="reviewDeposit('${d.id}','rejected')">REJECT</button>
+        </div>
+      </div>
+    `).join("")
+    :'<p class="empty">No pending deposits.</p>';
+
+  // WITHDRAWAL REQUESTS
+  document.getElementById("adminWithdrawalList").innerHTML=
+    withdrawals.length
+    ?withdrawals.map(w=>`
+      <div class="history-item">
+        <div>
+          <strong>UGX ${Number(w.amount).toLocaleString()}</strong><br>
+          <small>Method: ${escapeHTML(w.payment_method)}</small><br>
+          <small>Account Name: ${escapeHTML(w.account_name||"Not provided")}</small><br>
+          <small>Phone: ${escapeHTML(w.payout_phone)}</small><br>
+          <small>Status: ${escapeHTML(w.status)}</small>
+        </div>
+
+        <div>
+          ${w.status==="pending"?`
+            <button class="primary"
+              onclick="reviewWithdrawal('${w.id}','approved')">APPROVE</button>
+            <button class="secondary"
+              onclick="reviewWithdrawal('${w.id}','rejected')">REJECT</button>
+          `:""}
+
+          ${w.status==="approved"?`
+            <button class="primary"
+              onclick="reviewWithdrawal('${w.id}','paid')">MARK PAID</button>
+          `:""}
+        </div>
+      </div>
+    `).join("")
+    :'<p class="empty">No withdrawal requests yet.</p>';
+
+  // REGISTERED MEMBERS
+  document.getElementById("adminMemberList").innerHTML=
+    members.length
+    ?members.map(m=>`
+      <div class="history-item">
+        <div>
+          <strong>${escapeHTML(m.username||"Member")}</strong><br>
+          <small>${escapeHTML(m.phone||"")}</small><br>
+          <small>
+            ${m.is_suspended
+              ?"SUSPENDED"
+              :m.is_active?"ACTIVE":"NOT ACTIVE"}
+          </small>
+
+          ${m.is_suspended && m.suspension_reason
+            ?`<br><small>Reason: ${escapeHTML(m.suspension_reason)}</small>`
+            :""}
+        </div>
+
+        <div>
+          ${m.is_suspended?`
+            <button class="primary"
+              onclick="suspendMember('${m.id}',false)">REACTIVATE</button>
+          `:`
+            <button class="secondary"
+              onclick="suspendMember('${m.id}',true)">SUSPEND</button>
+          `}
+        </div>
+      </div>
+    `).join("")
+    :'<p class="empty">No members found.</p>';
+}
+
+// ==================================
+// MEMBER DASHBOARD
+// ==================================
+
+async function loadMember(){
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user)return;
+
+  document.getElementById("authScreen").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("bottomNav").style.display="flex";
+  document.getElementById("headerStatus").textContent="● MEMBER ACCOUNT";
+
+  currentWalletBalance=0;
+  updateBalanceDisplay();
+
+  await checkAdminAccess();
+
+  const profileLoaded=await refreshProfile();
+
+  if(profileLoaded===false){
+    await db.auth.signOut();
+    return;
+  }
+
+  await loadDeposits();
+  await loadWithdrawals();
+
+  showPage("dashboard");
+}
+
+async function refreshProfile(){
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user)return false;
+
+  const {data,error}=await db.from("profiles")
+    .select("username,phone,is_active,activation_started_at,is_suspended,suspension_reason")
+    .eq("id",user.id)
+    .single();
+
+  if(error){
+    showMessage(
+      "timerStatus",
+      "Database error: "+error.message+" | Code: "+error.code,
+      true
+    );
+    console.error("Profile loading error:",error);
+    return false;
+  }
+
+  if(data.is_suspended){
+    alert(
+      "Your BEV TUK account is suspended. Reason: "+
+      (data.suspension_reason||"Please contact support.")
+    );
+    return false;
+  }
+
+  currentProfile=data;
+
+  document.getElementById("accountStatus").textContent=
+    data.is_active?"Active":"Not Active";
+
+  if(data.is_active && data.activation_started_at){
+
+    document.getElementById("depositStatus").textContent="Approved";
+    startAccountTimer(data.activation_started_at);
+
+  }else{
+
+    document.getElementById("depositStatus").textContent="Pending / None";
+    stopAccountTimer();
+
+  }
+
+  return true;
+}
+
+// ==================================
+// ADMIN: REVIEW DEPOSITS
+// ==================================
+
+async function reviewDeposit(depositId,decision){
+
+  if(!["approved","rejected"].includes(decision))return;
+
+  const action=decision==="approved"?"approve":"reject";
+
+  if(!confirm("Are you sure you want to "+action+" this deposit?"))return;
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user){
+    alert("Please log in again.");
+    return;
+  }
+
+  const {data:admin,error:adminError}=await db.from("admin_users")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(adminError||!admin){
+    alert("Administrator access required.");
+    return;
+  }
+
+  const {error}=await db.from("deposits")
+    .update({
+      status:decision,
+      reviewed_at:new Date().toISOString()
+    })
+    .eq("id",depositId)
+    .eq("status","pending");
+
+  if(error){
+    alert("Review failed: "+error.message);
+    return;
+  }
+
+  alert("Deposit "+decision+" successfully.");
+
+  await loadAdminData();
+  await refreshProfile();
+  await loadDeposits();
+}
+
+// ==================================
+// ADMIN: REVIEW WITHDRAWALS
+// ==================================
+
+async function reviewWithdrawal(id,decision){
+
+  if(!["approved","rejected","paid"].includes(decision))return;
+
+  const isPaid=decision==="paid";
+
+  const message=isPaid
+    ?"Confirm that you have actually sent this withdrawal payment?"
+    :"Are you sure you want to "+decision+" this withdrawal?";
+
+  if(!confirm(message))return;
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user)return alert("Please log in again.");
+
+  const {data:admin,error:adminError}=await db.from("admin_users")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(adminError||!admin){
+    return alert("Administrator access required.");
+  }
+
+  const requiredStatus=isPaid?"approved":"pending";
+
+  const {error}=await db.from("withdrawals")
+    .update({
+      status:decision,
+      reviewed_at:new Date().toISOString()
+    })
+    .eq("id",id)
+    .eq("status",requiredStatus);
+
+  if(error){
+    alert("Could not update withdrawal: "+error.message);
+    return;
+  }
+
+  alert("Withdrawal marked "+decision+".");
+
+  await loadAdminData();
+}
+
+// ==================================
+// ADMIN: SUSPEND MEMBERS
+// ==================================
+
+async function suspendMember(memberId,suspend){
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user)return alert("Please log in again.");
+
+  if(memberId===user.id){
+    return alert("You cannot suspend your own administrator account.");
+  }
+
+  const {data:admin,error:adminError}=await db.from("admin_users")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(adminError||!admin){
+    return alert("Administrator access required.");
+  }
+
+  let reason=null;
+
+  if(suspend){
+
+    reason=prompt("Enter the reason for suspending this member:");
+
+    if(reason===null)return;
+
+    if(!reason.trim()){
+      return alert("Please enter a reason.");
+    }
+  }
+
+  const {error}=await db.from("profiles")
+    .update({
+      is_suspended:suspend,
+      suspension_reason:suspend?reason.trim():null,
+      suspended_at:suspend?new Date().toISOString():null
+    })
+    .eq("id",memberId);
+
+  if(error){
+    alert("Could not update member: "+error.message);
+    return;
+  }
+
+  alert(suspend?"Member suspended.":"Member reactivated.");
+
+  await loadAdminData();
+}
+
+// ==================================
+// ACCOUNT TIMER
+// ==================================
+
+function stopAccountTimer(){
+
+  if(timerInterval)clearInterval(timerInterval);
+
+  timerInterval=null;
+
+  document.getElementById("timer").textContent="60:00";
+
+  document.getElementById("timerStatus").textContent=
+    "Timer locked. Awaiting verified admin approval.";
+
+  document.getElementById("collectBtn").disabled=true;
+}
+
+function startAccountTimer(startedAt){
+
+  if(timerInterval)clearInterval(timerInterval);
+
+  function render(){
+
+    const start=new Date(startedAt).getTime();
+    const elapsed=Math.floor((Date.now()-start)/1000);
+    const remaining=Math.max(0,3600-elapsed);
+
+    const mins=Math.floor(remaining/60);
+    const secs=remaining%60;
+
+    document.getElementById("timer").textContent=
+      String(mins).padStart(2,"0")+":"+
+      String(secs).padStart(2,"0");
+
+    if(remaining>0){
+
+      document.getElementById("timerStatus").textContent=
+        "Account active — first hourly countdown running.";
+
+    }else{
+
+      document.getElementById("timerStatus").textContent=
+        "Hourly period reached. Payout system still requires verification and funding.";
+
+    }
+  }
+
+  render();
+
+  timerInterval=setInterval(render,1000);
+}
+
+// ==================================
+// SUBMIT DEPOSIT
+// ==================================
+
+async function submitDeposit(){
+
+  const amount=Number(document.getElementById("depositAmount").value);
+  const method=document.getElementById("depositMethod").value;
+  const phone=document.getElementById("depositPhone").value.trim();
+  const reference=document.getElementById("depositReference").value.trim();
+  const button=document.getElementById("depositButton");
+
+  if(
+    !Number.isFinite(amount) ||
+    amount<10000 ||
+    !method ||
+    !phone ||
+    !reference
+  ){
+    showMessage(
+      "depositMessage",
+      "Enter at least UGX 10,000, payment method, sender phone and transaction ID.",
+      true
+    );
+    return;
+  }
+
+  button.disabled=true;
+  showMessage("depositMessage","Submitting your deposit request...");
+
+  try{
+
+    const {data:{user}}=await db.auth.getUser();
+
+    if(!user){
+      showMessage("depositMessage","Please log in again.",true);
+      return;
+    }
+
+    const {error}=await db.from("deposits").insert({
+      user_id:user.id,
+      amount,
+      payment_method:method,
+      transaction_reference:reference,
+      status:"pending"
+    });
+
+    if(error){
+      showMessage("depositMessage","Could not submit: "+error.message,true);
+      return;
+    }
+
+    showMessage(
+      "depositMessage",
+      "Deposit request submitted. Your timer will activate only after admin approval."
+    );
+
+    document.getElementById("depositAmount").value="";
+    document.getElementById("depositReference").value="";
+
+    await loadDeposits();
+
+  }catch(error){
+
+    showMessage("depositMessage",error.message,true);
+
+  }finally{
+
+    button.disabled=false;
+
+  }
+}
+
+// ==================================
+// LOAD DEPOSIT HISTORY
+// ==================================
+
+async function loadDeposits(){
+
+  const {data,error}=await db.from("deposits")
+    .select("amount,status,payment_method,created_at")
+    .order("created_at",{ascending:false});
+
+  const list=document.getElementById("historyList");
+
+  if(error){
+    list.innerHTML='<p class="empty">Unable to load deposit history.</p>';
+    return;
+  }
+
+  if(!data||!data.length){
+    list.innerHTML='<p class="empty">No deposits yet.</p>';
+    return;
+  }
+
+  list.innerHTML=data.map(d=>`
+    <div class="history-item">
+      <div>
+        <strong>Deposit · ${escapeHTML(d.payment_method)}</strong><br>
+        <small>${new Date(d.created_at).toLocaleString()}</small>
+      </div>
+
+      <div style="text-align:right">
+        <strong>UGX ${Number(d.amount).toLocaleString()}</strong><br>
+        <small>${escapeHTML(d.status)}</small>
+      </div>
+    </div>
+  `).join("");
+}
+
+// ==================================
+// SUBMIT WITHDRAWAL
+// ==================================
+
+async function submitWithdrawal(){
+
+  const amount=Number(document.getElementById("withdrawAmount").value);
+  const method=document.getElementById("withdrawMethod").value;
+  const accountName=document.getElementById("withdrawAccountName").value.trim();
+  const phone=document.getElementById("withdrawPhone").value.trim();
+  const button=document.getElementById("withdrawButton");
+
+  // REFRESH THE DISPLAYED BALANCE
+  updateBalanceDisplay();
+
+  // BLOCK WITHDRAWAL WHEN BALANCE IS ZERO
+  if(currentWalletBalance<5000){
+
+    showMessage(
+      "withdrawMessage",
+      "INSUFFICIENT BALANCE. Your available balance is UGX "+
+      currentWalletBalance.toLocaleString()+
+      ". Minimum withdrawal is UGX 5,000.",
+      true
+    );
+
+    return;
+  }
+
+  // CHECK MINIMUM WITHDRAWAL
+  if(!Number.isFinite(amount)||amount<5000){
+
+    showMessage(
+      "withdrawMessage",
+      "Minimum withdrawal is UGX 5,000.",
+      true
+    );
+
+    return;
+  }
+
+  // CHECK AVAILABLE BALANCE
+  if(amount>currentWalletBalance){
+
+    showMessage(
+      "withdrawMessage",
+      "INSUFFICIENT BALANCE. You cannot withdraw more than your available balance.",
+      true
+    );
+
+    return;
+  }
+
+  // CHECK PAYMENT DETAILS
+  if(!method||!accountName||!phone){
+
+    showMessage(
+      "withdrawMessage",
+      "Enter payment method, account name and phone number.",
+      true
+    );
+
+    return;
+  }
+
+  if(!confirm("Submit this withdrawal request for admin review?"))return;
+
+  button.disabled=true;
+
+  showMessage("withdrawMessage","Submitting withdrawal request...");
+
+  try{
+
+    const {data:{user}}=await db.auth.getUser();
+
+    if(!user){
+
+      showMessage("withdrawMessage","Please log in again.",true);
+      return;
+    }
+
+    const {error}=await db.from("withdrawals").insert({
+
+      user_id:user.id,
+      amount:amount,
+      payment_method:method,
+      account_name:accountName,
+      payout_phone:phone,
+      status:"pending"
+
+    });
+
+    if(error){
+
+      showMessage(
+        "withdrawMessage",
+        "Submission failed: "+error.message,
+        true
+      );
+
+      return;
+    }
+
+    showMessage(
+      "withdrawMessage",
+      "Withdrawal request submitted successfully. Await admin review."
+    );
+
+    document.getElementById("withdrawAmount").value="";
+    document.getElementById("withdrawMethod").value="";
+    document.getElementById("withdrawAccountName").value="";
+    document.getElementById("withdrawPhone").value="";
+
+    await loadWithdrawals();
+
+  }catch(error){
+
+    showMessage("withdrawMessage","Error: "+error.message,true);
+
+  }finally{
+
+    button.disabled=false;
+
+  }
+}
+
+// ==================================
+// LOAD MEMBER WITHDRAWAL HISTORY
+// ==================================
+
+async function loadWithdrawals(){
+
+  const list=document.getElementById("myWithdrawalList");
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user){
+    list.innerHTML='<p class="empty">Please log in.</p>';
+    return;
+  }
+
+  const {data,error}=await db.from("withdrawals")
+    .select("amount,payment_method,payout_phone,status,created_at")
+    .eq("user_id",user.id)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.innerHTML='<p class="empty">Unable to load withdrawal history.</p>';
+    return;
+  }
+
+  if(!data||!data.length){
+    list.innerHTML='<p class="empty">No withdrawal requests yet.</p>';
+    return;
+  }
+
+  list.innerHTML=data.map(w=>`
+    <div class="history-item">
+      <div>
+        <strong>${escapeHTML(w.payment_method)}</strong><br>
+        <small>${escapeHTML(w.payout_phone)}</small><br>
+        <small>${new Date(w.created_at).toLocaleString()}</small>
+      </div>
+
+      <div style="text-align:right">
+        <strong>UGX ${Number(w.amount).toLocaleString()}</strong><br>
+        <small>${escapeHTML(w.status)}</small>
+      </div>
+    </div>
+  `).join("");
+}
+
+// ==================================
+// PAGE NAVIGATION
+// ==================================
+
+function showPage(page,button){
+
+  const target=document.getElementById(page);
+
+  if(!target)return;
+
+  if(page==="admin"){
+    checkAdminAccess().then(isAdmin=>{
+      if(!isAdmin){
+        alert("Administrator access required.");
+        showPage("dashboard");
+        return;
+      }
+      loadAdminData();
+    });
+  }
+
+  document.querySelectorAll(".page").forEach(p=>{
+    p.classList.remove("active");
+  });
+
+  target.classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.remove("active");
+  });
+
+  if(button){
+    button.classList.add("active");
+  }else{
+
+    const index=["dashboard","deposit","withdraw","history"].indexOf(page);
+
+    if(index>=0){
+      document.querySelectorAll("#bottomNav button")[index]
+        .classList.add("active");
+    }else if(page==="admin"){
+      document.getElementById("adminNavButton").classList.add("active");
+    }
+  }
+
+  if(page==="withdraw"){
+    updateBalanceDisplay();
+    loadWithdrawals();
+  }
+}
+
+// ==================================
+// COLLECTION PLACEHOLDER
+// ==================================
+
+function collectEarnings(){
+
+  alert(
+    "Collection is not enabled yet. A verified, funded payout system must be connected first."
+  );
+}
+
+// ==================================
+// LOGOUT
+// ==================================
+
+async function logoutMember(){
+
+  await db.auth.signOut();
+
+  if(timerInterval)clearInterval(timerInterval);
+
+  currentProfile=null;
+  currentWalletBalance=0;
+
+  document.getElementById("app").style.display="none";
+  document.getElementById("bottomNav").style.display="none";
+  document.getElementById("authScreen").style.display="block";
+
+  document.getElementById("headerStatus").textContent=
+    "● SECURE PLATFORM";
+
+  showMessage("authMessage","");
+}
+
+// ==================================
+// INITIALIZE WEBSITE
+// ==================================
+
+async function initialize(){
+
+  const {data:{session}}=await db.auth.getSession();
+
+  if(session){
+
+    await loadMember();
+
+  }else{
+
+    document.getElementById("authScreen").style.display="block";
+
+  }
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+
+  if(event==="SIGNED_OUT"){
+
+    if(timerInterval)clearInterval(timerInterval);
+
+    currentProfile=null;
+    currentWalletBalance=0;
+
+    document.getElementById("app").style.display="none";
+    document.getElementById("bottomNav").style.display="none";
+    document.getElementById("authScreen").style.display="block";
+
+    document.getElementById("headerStatus").textContent=
+      "● SECURE PLATFORM";
+  }
+});
+
+initialize();
+
+</script>
+</body>
+</html>
+
