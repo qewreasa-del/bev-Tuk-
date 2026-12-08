@@ -1658,22 +1658,24 @@ async function loadWithdrawals(){
 // ==================================
 
 
-function showPage(page,button){
+
+async function showPage(page, button){
 
   const target = document.getElementById(page);
-
   if(!target) return;
 
   // Hide all pages
   document.querySelectorAll(".page").forEach(section=>{
     section.style.display = "none";
+    section.classList.remove("active");
   });
 
   // Show selected page
   target.style.display = "block";
+  target.classList.add("active");
 
-  // Update active navigation buttons
-  document.querySelectorAll(".nav-btn").forEach(btn=>{
+  // Highlight selected bottom navigation button
+  document.querySelectorAll("#bottomNav button").forEach(btn=>{
     btn.classList.remove("active");
   });
 
@@ -1681,12 +1683,30 @@ function showPage(page,button){
     button.classList.add("active");
   }
 
-  // Scroll to top
+  // Load information when opening each page
+  if(page === "admin"){
+    await loadAdminData();
+  }
+
+  if(page === "referrals"){
+    await loadReferralPage();
+  }
+
+  if(page === "withdraw"){
+    await loadWithdrawals();
+    await loadWalletBalance();
+  }
+
+  if(page === "history"){
+    await loadDeposits();
+  }
+
   window.scrollTo({
     top: 0,
     behavior: "smooth"
   });
 }
+
 
 
 
