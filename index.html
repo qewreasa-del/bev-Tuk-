@@ -392,6 +392,45 @@ Minimum withdrawal is UGX 5,000. Requests are subject to administrator review an
 </div>
 
 </section>
+  
+<!-- REFERRALS -->
+<section id="referrals" class="page">
+
+  <div class="welcome">
+    <h2>My Referrals</h2>
+    <p>Invite members and track your commissions</p>
+  </div>
+
+  <div class="card">
+    <h3>My Referral Code</h3>
+    <div class="balance" id="myReferralCode">Loading...</div>
+    <p id="myReferralLink" style="word-break:break-all"></p>
+    <button class="primary" onclick="copyReferralLink()">COPY REFERRAL LINK</button>
+  </div>
+
+  <div class="card">
+    <h3>Referral Overview</h3>
+    <div class="stats">
+      <div class="stat">
+        <span>Invited Members</span>
+        <strong id="myReferralCount">0</strong>
+      </div>
+      <div class="stat">
+        <span>Total Commission</span>
+        <strong id="myReferralTotal">UGX 0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>My Commission History</h3>
+    <div id="myCommissionList">
+      <p class="empty">Loading commissions...</p>
+    </div>
+  </div>
+
+</section>
+
 
 <!-- TRANSACTION HISTORY -->
 <section id="history" class="page">
@@ -463,7 +502,7 @@ Minimum withdrawal is UGX 5,000. Requests are subject to administrator review an
 </div>
 
 <div class="card">
-<h3>Registered Members</h3>
+<h3>Members' Accounts</h3>
 <div id="adminMemberList">
 <p class="empty">Loading members...</p>
 </div>
@@ -496,6 +535,11 @@ Minimum withdrawal is UGX 5,000. Requests are subject to administrator review an
 <button onclick="showPage('history',this)">
 <span>▤</span>History
 </button>
+  
+<button onclick="showPage('referrals',this)">
+<span>♧</span>Referrals
+</button>
+
 
 <button id="adminNavButton" style="display:none" onclick="showPage('admin',this)">
 <span>⚙</span>Admin
@@ -516,6 +560,125 @@ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let isRegister = true;
 let currentProfile = null;
 let timerInterval = null;
+  
+// ==================================
+// BEV TUK REFERRAL SYSTEM
+// ==================================
+
+function getReferralCodeFromURL(){
+  return new URLSearchParams(window.location.search).get("ref");
+}
+
+async function connectReferral(){
+
+  const code=getReferralCodeFromURL();
+
+  if(!code)return;
+
+  const {data,error}=await db.rpc(
+    "set_my_bev_referrer",
+    {code:code}
+  );
+
+  if(error){
+    console.error("Referral connection:",error.message);
+    return;
+  }
+
+  if(data){
+    console.log("Referral successfully connected.");
+  }
+
+  // Remove referral code from the address after processing
+  window.history.replaceState(
+    {},
+    document.title,
+    window.location.pathname
+  );
+}
+
+async function loadReferralPage(){
+
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user)return;
+
+  const {data:profile,error:profileError}=await db
+    .from("profiles")
+    .select("referral_code")
+    .eq("id",user.id)
+    .single();
+
+  if(profileError){
+    console.error(profileError.message);
+    return;
+  }
+
+  const code=profile.referral_code;
+
+  const link=window.location.origin+
+    window.location.pathname+"?ref="+encodeURIComponent(code);
+
+  document.getElementById("myReferralCode").textContent=code;
+  document.getElementById("myReferralLink").textContent=link;
+
+  const {data:count,error:countError}=await db.rpc(
+    "get_my_bev_referral_count"
+  );
+
+  if(!countError){
+    document.getElementById("myReferralCount").textContent=count;
+  }
+
+  const {data:commissions,error:commissionError}=await db
+    .from("referral_commissions")
+    .select("deposit_amount,commission_amount,status,created_at")
+    .eq("referrer_id",user.id)
+    .order("created_at",{ascending:false});
+
+  if(commissionError){
+    document.getElementById("myCommissionList").innerHTML=
+      '<p class="empty">Unable to load commissions.</p>';
+    return;
+  }
+
+  const total=(commissions||[]).reduce(
+    (sum,c)=>sum+Number(c.commission_amount),0
+  );
+
+  document.getElementById("myReferralTotal").textContent=
+    "UGX "+total.toLocaleString();
+
+  document.getElementById("myCommissionList").innerHTML=
+    commissions&&commissions.length
+    ?commissions.map(c=>`
+      <div class="history-item">
+        <div>
+          <strong>25% Commission</strong><br>
+          <small>Deposit: UGX ${Number(c.deposit_amount).toLocaleString()}</small><br>
+          <small>${new Date(c.created_at).toLocaleString()}</small>
+        </div>
+        <div>
+          <strong>UGX ${Number(c.commission_amount).toLocaleString()}</strong><br>
+          <small>${escapeHTML(c.status)}</small>
+        </div>
+      </div>
+    `).join("")
+    :'<p class="empty">No commissions yet.</p>';
+}
+
+async function copyReferralLink(){
+
+  const link=document.getElementById("myReferralLink").textContent;
+
+  try{
+    await navigator.clipboard.writeText(link);
+    alert("Referral link copied!");
+  }catch(error){
+    alert("Please copy your referral link manually.");
+  }
+}
+
 
 // No wallet ledger is connected yet.
 // Therefore the available balance remains zero.
@@ -645,6 +808,7 @@ async function registerMember(){
     }
 
     await loadMember();
+await connectReferral();
 
   }catch(error){
     showMessage("authMessage",error.message,true);
