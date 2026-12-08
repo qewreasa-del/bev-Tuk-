@@ -173,6 +173,50 @@ nav span{display:block;font-size:19px;margin-bottom:5px}
 </header>
 
 <main>
+  
+<section id="rulesScreen" class="page active">
+  <div class="welcome">
+    <h2>WELCOME TO BEV TUK</h2>
+    <p>Please read our rules before continuing.</p>
+  </div>
+
+  <div class="card">
+    <h3>01. One-time Deposit</h3>
+    <p>Minimum deposit is UGX 10,000. Deposit once to activate your account.</p>
+  </div>
+
+  <div class="card">
+    <h3>02. Hourly Earnings</h3>
+    <p>Proposed rate: UGX 500 per hour for every UGX 10,000 deposited, subject to verified available funds.</p>
+  </div>
+
+  <div class="card">
+    <h3>03. Continuous Timer</h3>
+    <p>Your hourly countdown continues while your account remains eligible.</p>
+  </div>
+
+  <div class="card">
+    <h3>04. Collect</h3>
+    <p>Tap COLLECT when your hourly countdown reaches zero.</p>
+  </div>
+
+  <div class="card">
+    <h3>05. Referral Commission</h3>
+    <p>Proposed 25% commission on qualifying deposits, subject to referral terms and verified available funds.</p>
+  </div>
+
+  <div class="card">
+    <h3>06. Withdrawals</h3>
+    <p>Withdrawals follow the platform's approved withdrawal rules.</p>
+  </div>
+
+  <div class="card">
+    <h3>IMPORTANT NOTICE</h3>
+    <p>Earnings come everyhourand should becollected.</p>
+    <button class="collect" onclick="acceptRules()">I UNDERSTAND</button>
+  </div>
+</section>
+
 
 <section id="dashboard" class="page active">
   <div class="welcome">
@@ -291,6 +335,14 @@ let hourlyRate = 500;
 function money(amount){
   return "UGX " + Number(amount).toLocaleString("en-US");
 }
+  
+function acceptRules(){
+  localStorage.setItem("bevTukRulesAccepted","yes");
+
+  document.getElementById("rulesScreen").classList.remove("active");
+  document.getElementById("dashboard").classList.add("active");
+}
+
 
 function showPage(page,button){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -416,6 +468,15 @@ function collectEarnings(){
   document.getElementById("timerStatus").textContent="Next countdown";
   renderTimer();
 }
+  
+if(localStorage.getItem("bevTukRulesAccepted")==="yes"){
+  document.getElementById("rulesScreen").classList.remove("active");
+  document.getElementById("dashboard").classList.add("active");
+}else{
+  document.getElementById("dashboard").classList.remove("active");
+  document.getElementById("rulesScreen").classList.add("active");
+}
+
 
 setInterval(updateTimer,1000);
 updateDisplay();
