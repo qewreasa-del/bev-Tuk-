@@ -202,7 +202,9 @@ The displayed rate is illustrative, not guaranteed income. No payout or collecti
 </section>
 
 
+
 <section id="withdraw" class="page">
+
   <div class="welcome">
     <h2>Withdrawal</h2>
     <p>Submit a request for administrator review</p>
@@ -211,8 +213,13 @@ The displayed rate is illustrative, not guaranteed income. No payout or collecti
   <div class="card">
     <h3>Withdrawal Request</h3>
 
-    <input id="withdrawAmount" type="number"
-      min="1" placeholder="Withdrawal amount (UGX)">
+    <input
+      id="withdrawAmount"
+      type="number"
+      min="5000"
+      step="500"
+      placeholder="Minimum withdrawal UGX 5,000"
+    >
 
     <select id="withdrawMethod">
       <option value="">Select payment method</option>
@@ -220,13 +227,43 @@ The displayed rate is illustrative, not guaranteed income. No payout or collecti
       <option value="Airtel">Airtel Money</option>
     </select>
 
-    <input id="withdrawPhone" type="tel"
-      placeholder="Your payout phone number">
+    <input
+      id="withdrawAccountName"
+      type="text"
+      placeholder="Mobile Money Account Name"
+    >
 
-    <button class="primary" id="withdrawButton"
-      onclick="submitWithdrawal()">
+    <input
+      id="withdrawPhone"
+      type="tel"
+      placeholder="Your payout phone number"
+    >
+
+    <button
+      class="primary"
+      id="withdrawButton"
+      onclick="submitWithdrawal()"
+    >
       SUBMIT WITHDRAWAL
     </button>
+
+    <div class="message" id="withdrawMessage"></div>
+
+    <p class="notice">
+      Minimum withdrawal is UGX 5,000. All requests are subject
+      to administrator review and verification of available funds.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>My Withdrawal History</h3>
+    <div id="myWithdrawalList">
+      <p class="empty">No withdrawal requests yet.</p>
+    </div>
+  </div>
+
+</section>
+
 
     <div class="message" id="withdrawMessage"></div>
 
