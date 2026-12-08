@@ -464,9 +464,9 @@ Timer locked. Deposit at least UGX 10,000 and await admin approval.
 </div>
 
 <div class="collection-amount">
-<small>HOURLY COLLECTION REFERENCE</small>
-<strong id="collectionAmount">UGX 500</strong>
-<span>Illustrative rate per UGX 10,000</span>
+<small>YOUR HOURLY COLLECTION REFERENCE</small>
+<strong id="collectionAmount">UGX 0</strong>
+<span id="collectionRateNote">Waiting for approved deposit</span>
 </div>
 
 <button class="collect" id="collectBtn" disabled onclick="collectEarnings()">
@@ -1293,6 +1293,47 @@ async function loadMember(){
 
   showPage("dashboard");
 }
+  async function loadHourlyCollectionReference(){
+
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)return;
+
+  const amountDisplay=document.getElementById("collectionAmount");
+  const note=document.getElementById("collectionRateNote");
+
+  const {data,error}=await db
+    .from("deposits")
+    .select("amount")
+    .eq("user_id",user.id)
+    .eq("status","approved");
+
+  if(error){
+    console.error("Deposit calculation error:",error.message);
+    amountDisplay.textContent="Unavailable";
+    note.textContent="Unable to verify approved deposits";
+    return;
+  }
+
+  const approvedTotal=(data||[]).reduce(
+    (sum,d)=>sum+Number(d.amount),0
+  );
+
+  if(approvedTotal<=0){
+    amountDisplay.textContent="UGX 0";
+    note.textContent="No approved deposits found";
+    return;
+  }
+
+  // Reference calculation: UGX 500 per UGX 10,000
+  const hourlyReference=approvedTotal*0.05;
+
+  amountDisplay.textContent=
+    "UGX "+hourlyReference.toLocaleString();
+
+  note.textContent=
+    "Based on approved deposits of UGX "+
+    approvedTotal.toLocaleString();
+  }
 
 async function refreshProfile(){
 
