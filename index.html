@@ -1364,6 +1364,7 @@ async function refreshProfile(){
   }
 
   currentProfile=data;
+  await loadHourlyCollectionReference();
 
   document.getElementById("accountStatus").textContent=
     data.is_active?"Active":"Not Active";
