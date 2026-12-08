@@ -1185,21 +1185,40 @@ function loginEmail(phone){
 // BEV TUK GAME RULES
 // ==================================
 
+
 function openRulesPopup(){
 
-  if(localStorage.getItem("bev_tuk_rules_accepted")==="yes"){
-    return;
-  }
+  db.auth.getUser().then(({data:{user}})=>{
 
-  document.getElementById("rulesOverlay").style.display="flex";
+    if(!user)return;
+
+    const key="bev_tuk_rules_accepted_"+user.id;
+
+    if(localStorage.getItem(key)==="yes"){
+      return;
+    }
+
+    document.getElementById("rulesOverlay").style.display="flex";
+
+  });
 }
 
 function closeRulesPopup(){
 
-  localStorage.setItem("bev_tuk_rules_accepted","yes");
+  db.auth.getUser().then(({data:{user}})=>{
 
-  document.getElementById("rulesOverlay").style.display="none";
+    if(user){
+      localStorage.setItem(
+        "bev_tuk_rules_accepted_"+user.id,
+        "yes"
+      );
+    }
+
+    document.getElementById("rulesOverlay").style.display="none";
+
+  });
 }
+
 
 
 function showMessage(id,message,isError=false){
