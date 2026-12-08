@@ -1,1 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEV TUK · GOLDEN DASHBOARD</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
+    :root {
+      --bg-dark: #1a140c;
+      --gold-light: #fff3d1;
+      --gold: #ffd966;
+      --gold-deep: #d4af37;
+      --gold-bronze: #b8860b;
+      --gold-shine: #ffe28c;
+      --gold-gradient: linear-gradient(145deg, #ffd966, #d4af37, #b8860b);
+      --glow: 0 0 18px rgba(255, 215, 0, 0.7), 0 0 35px rgba(212, 175, 55, 0.5);
+      --text-dark: #2c1e0b;
+      --text-light: #fff7e6;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 10%, #4a3a1e, #0f0c07 80%);
+      color: var(--text-light);
+      font-family: 'Segoe UI', 'Arial', system-ui, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 90px;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 🏆 GOLD EVERYTHING */
+    header {
+      padding: 23px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--gold-deep);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+    }
+
+    .logo {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #ffe28c, #ffd966, #f5c542, #d4af37);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 12px #ffd966aa, 0 0 25px #d4af37aa;
+    }
+
+    .status {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-light);
+      border: 1px solid var(--gold-deep);
+      padding: 8px 14px;
+      border-radius: 30px;
+      background: rgba(212, 175, 55, 0.15);
+      box-shadow: var(--glow);
+      letter-spacing: 1px;
+      backdrop-filter: blur(4px);
+    }
+
+    main {
+      padding: 10px 17px;
+    }
+
+    .welcome {
+      margin: 15px 0 22px;
+    }
+
+    .welcome h2 {
+      font-size: 26px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffe9b0, #ffd966, #e6b800);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 15px #ffd966aa;
+      letter-spacing: 1px;
+    }
+
+    .welcome p {
+      color: #e6d5a8;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ✨ GOLD CARDS */
+    .card {
+      background: linear-gradient(145deg, #2a2216, #1f180e);
+      border: 1.5px solid var(--gold-deep);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px #00000066, 0 0 0 1px #f5d74233, var(--glow);
+      transition: transform 0.2s, box-shadow 0.2s;
+      backdrop-filter: blur(2px);
+    }
+
+    .card:hover {
+      box-shadow: 0 15px 35px #00000088, 0 0 0 2px #ffd966, var(--glow);
+      transform: scale(1.005);
+    }
+
+    .balance-label {
+      color: #f0d9a8;
+      font-size: 14px;
+      letter-spacing: 1px;
+      font-weight: 500;
+    }
+
+    .balance {
+      font-size: 38px;
+      font-weight: 900;
+      margin: 12px 0;
+      background: linear-gradient(135deg, #fff0c0, #ffd966, #f0c000);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 22px #ffd966cc, 0 0 40px #d4af37aa;
+      letter-spacing: 1px;
+    }
+
+    .balance small {
+      font-size: 15px;
+      color: var(--gold-light);
+      -webkit-text-fill-color: var(--gold-light);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .stat {
+      background: #1f180e;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #b8860b;
+      box-shadow: inset 0 0 15px #00000066, 0 0 12px #d4af3766;
+    }
+
+    .stat span {
+      font-size: 11px;
+      color: #e6d5a8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 9px;
+      font-size: 19px;
+      color: #ffe28c;
+      text-shadow: 0 0 10px #ffd966aa;
+      font-weight: 800;
+    }
+
+    h3 {
+      font-size: 19px;
+      margin-bottom: 16px;
+      color: var(--gold-light);
+      text-shadow: 0 0 12px #d4af37aa;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .timer-card {
+      text-align: center;
+    }
+
+    .timer {
+      font-size: 58px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      margin: 18px 0;
+      background: linear-gradient(180deg, #fff3d1, #ffd966, #d4af37);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 25px #ffd966, 0 0 45px #d4af37;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-note {
+      color: #d9c48b;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .rate {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 15px 0;
+      color: #ffdb7c;
+      text-shadow: 0 0 18px #ffb347, 0 0 30px #d4af37;
+      letter-spacing: 1px;
+    }
+
+    /* 🌟 BUTTONS SHINE */
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 16px;
+      width: 100%;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.2s ease;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      box-shadow: 0 5px 0 #7a5c1a, 0 10px 20px #00000066, 0 0 18px #d4af37cc;
+    }
+
+    .collect {
+      background: linear-gradient(135deg, #ffe28c, #ffd966, #e6b800);
+      color: #1f180e;
+      border: 1px solid #fff3d1;
+    }
+
+    .collect:disabled {
+      background: #3a2f1e;
+      color: #8f7a4b;
+      box-shadow: none;
+      transform: none;
+      border-color: #8f7a4b;
+    }
+
+    .collect:not(:disabled):hover {
+      background: linear-gradient(135deg, #fff0b0, #ffe28c, #ffcc33);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #7a5c1a, 0 12px 30px #00000088, 0 0 30px #ffd966;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .deposit,
+    .withdraw {
+      background: linear-gradient(135deg, #ffd966, #d4af37);
+      color: #1f180e;
+      border: 1px solid #fff3d1;
+    }
+
+    .deposit:hover,
+    .withdraw:hover {
+      background: linear-gradient(135deg, #ffeaa0, #f5c542);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #7a5c1a, 0 12px 30px #00000088, 0 0 30px #ffd966;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 15px;
+      margin: 9px 0;
+      border: 1.5px solid #b8860b;
+      border-radius: 12px;
+      background: #1f180e;
+      color: #ffe9b0;
+      outline: none;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: inset 0 0 15px #00000088, 0 0 12px #d4af3744;
+    }
+
+    input::placeholder {
+      color: #b89f63;
+      font-weight: 400;
+    }
+
+    input:focus {
+      border-color: #ffd966;
+      box-shadow: 0 0 18px #ffd966, inset 0 0 15px #000000;
+      background: #2a2216;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #ffe28c, #ffd966, #d4af37);
+      color: #1f180e;
+      border: 1px solid #fff3d1;
+    }
+
+    .primary:hover {
+      background: linear-gradient(135deg, #fff0b0, #ffe28c, #f5c542);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #7a5c1a, 0 12px 30px #00000088, 0 0 30px #ffd966;
+    }
+
+    .history-item {
+      padding: 15px 0;
+      border-bottom: 1.5px solid #b8860b;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #ffe9b0;
+    }
+
+    .history-item small {
+      color: #c7b07a;
+      font-size: 11px;
+    }
+
+    .history-item strong {
+      color: #ffe28c;
+      text-shadow: 0 0 10px #d4af37aa;
+    }
+
+    .empty {
+      color: #b89f63;
+      font-size: 14px;
+      padding: 10px 0;
+    }
+
+    .notice {
+      font-size: 11px;
+      line-height: 1.7;
+      color: #cbb57a;
+      margin-top: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* 🧭 GOLD NAV */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #120e08;
+      border-top: 2px solid var(--gold-deep);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 4px 17px;
+      z-index: 10;
+      box-shadow: 0 -8px 30px #000000cc, 0 0 40px #d4af3733;
+      backdrop-filter: blur(10px);
+    }
+
+    nav button {
+      background: none;
+      color: #b89f63;
+      font-size: 11px;
+      padding: 6px;
+      margin: 0;
+      width: 25%;
+      box-shadow: none;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    nav button.active {
+      color: #ffd966;
+      text-shadow: 0 0 15px #ffd966, 0 0 30px #d4af37;
+      transform: scale(1.05);
+    }
+
+    nav button:hover {
+      color: #ffe28c;
+      text-shadow: 0 0 18px #ffd966;
+    }
+
+    nav span {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 5px;
+      line-height: 1;
+    }
+
+    .message {
+      font-size: 13px;
+      margin-top: 14px;
+      color: #ffdb7c;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 12px #d4af37;
+    }
+
+    /* extra gold glints */
+    .card h3::before {
+      content: "✦ ";
+      color: #ffd966;
+      font-weight: 400;
+    }
+
+    .card h3::after {
+      content: " ✦";
+      color: #ffd966;
+      font-weight: 400;
+    }
+
+    .timer-card h3::before,
+    .timer-card h3::after {
+      content: "✧ ";
+      color: #ffd966;
+    }
+
+    .timer-card h3::after {
+      content: " ✧";
+    }
+
+    /* scrollbar gold */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #1a140c;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #ffd966, #b8860b);
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ffd966;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">BEV TUK</div>
+    <div class="status">● GOLDEN PLATFORM</div>
+  </header>
+
+  <main>
+    <!-- RULES SCREEN (GOLD) -->
+    <section id="rulesScreen" class="page active">
+      <div class="welcome">
+        <h2>WELCOME TO BEV TUK</h2>
+        <p>Please read our golden rules before continuing.</p>
+      </div>
+
+      <div class="card">
+        <h3>01. One-time Deposit</h3>
+        <p>Minimum deposit is UGX 10,000. Deposit once to activate your account.</p>
+      </div>
+      <div class="card">
+        <h3>02. Hourly Earnings</h3>
+        <p>Proposed rate: UGX 500 per hour for every UGX 10,000 deposited, subject to verified available funds.</p>
+      </div>
+      <div class="card">
+        <h3>03. Continuous Timer</h3>
+        <p>Your hourly countdown continues while your account remains eligible.</p>
+      </div>
+      <div class="card">
+        <h3>04. Collect</h3>
+        <p>Tap COLLECT when your hourly countdown reaches zero.</p>
+      </div>
+      <div class="card">
+        <h3>05. Referral Commission</h3>
+        <p>Proposed 25% commission on qualifying deposits, subject to referral terms and verified available funds.</p>
+      </div>
+      <div class="card">
+        <h3>06. Withdrawals</h3>
+        <p>Withdrawals follow the platform's approved withdrawal rules.</p>
+      </div>
+      <div class="card">
+        <h3>IMPORTANT NOTICE</h3>
+        <p>Earnings come every hour and should be collected.</p>
+        <button class="collect" onclick="acceptRules()">I UNDERSTAND</button>
+      </div>
+    </section>
+
+    <!-- DASHBOARD (GOLD) -->
+    <section id="dashboard" class="page active">
+      <div class="welcome">
+        <h2>Welcome to BEV TUK</h2>
+        <p>Your golden digital account dashboard</p>
+      </div>
+
+      <div class="card">
+        <div class="balance-label">Available Wallet Balance</div>
+        <div class="balance" id="balance">UGX 0</div>
+        <div class="stats">
+          <div class="stat">
+            <span>Total Deposits</span>
+            <strong id="totalDeposits">UGX 0</strong>
+          </div>
+          <div class="stat">
+            <span>Collected Earnings</span>
+            <strong id="totalCollected">UGX 0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card timer-card">
+        <h3>Hourly Collection Timer</h3>
+        <div class="timer" id="timer">60:00</div>
+        <div class="timer-note" id="timerStatus">Timer starts after account activation</div>
+        <div class="rate">UGX 500 / hour per UGX 10,000</div>
+        <button class="collect" id="collectBtn" disabled onclick="collectEarnings()">COLLECT</button>
+        <p class="notice">Illustrative rate only. Actual earnings must be funded and verified.</p>
+      </div>
+
+      <div class="action-grid">
+        <button class="deposit" onclick="showPage('deposit')">＋ DEPOSIT</button>
+        <button class="withdraw" onclick="showPage('withdraw')">－ WITHDRAW</button>
+      </div>
+    </section>
+
+    <!-- DEPOSIT (GOLD) -->
+    <section id="deposit" class="page">
+      <div class="welcome">
+        <h2>Deposit</h2>
+        <p>Add funds to your BEV TUK account</p>
+      </div>
+      <div class="card">
+        <h3>Deposit Request</h3>
+        <input type="number" id="depositAmount" placeholder="Enter amount (UGX)" />
+        <input type="tel" id="depositPhone" placeholder="Your phone number" />
+        <input type="text" id="depositReference" placeholder="Payment transaction ID" />
+        <button class="primary" onclick="submitDeposit()">SUBMIT DEPOSIT</button>
+        <div class="message" id="depositMessage"></div>
+        <p class="notice">Demo only: this form does not send money or verify payments.</p>
+      </div>
+    </section>
+
+    <!-- WITHDRAW (GOLD) -->
+    <section id="withdraw" class="page">
+      <div class="welcome">
+        <h2>Withdrawal</h2>
+        <p>Request a withdrawal from your wallet</p>
+      </div>
+      <div class="card">
+        <h3>Withdrawal Request</h3>
+        <input type="number" id="withdrawAmount" placeholder="Enter amount (UGX)" />
+        <input type="tel" id="withdrawPhone" placeholder="Mobile money number" />
+        <button class="primary" onclick="submitWithdrawal()">SUBMIT WITHDRAWAL</button>
+        <div class="message" id="withdrawMessage"></div>
+        <p class="notice">Demo only: withdrawal requests are not sent to a payment provider.</p>
+      </div>
+    </section>
+
+    <!-- HISTORY (GOLD) -->
+    <section id="history" class="page">
+      <div class="welcome">
+        <h2>Transaction History</h2>
+        <p>Your account activity</p>
+      </div>
+      <div class="card">
+        <h3>Recent Transactions</h3>
+        <div id="historyList">
+          <p class="empty">No transactions yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GOLD NAV -->
+  <nav>
+    <button class="active" onclick="showPage('dashboard',this)"><span>⌂</span>Home</button>
+    <button onclick="showPage('deposit',this)"><span>＋</span>Deposit</button>
+    <button onclick="showPage('withdraw',this)"><span>－</span>Withdraw</button>
+    <button onclick="showPage('history',this)"><span>▤</span>History</button>
+  </nav>
+
+  <script>
+    let balance = 0;
+    let totalDeposits = 0;
+    let totalCollected = 0;
+    let transactions = [];
+
+    let secondsRemaining = 3600;
+    let timerStarted = false;
+    let collectionReady = false;
+    let hourlyRate = 500;
+
+    function money(amount) {
+      return "UGX " + Number(amount).toLocaleString("en-US");
+    }
+
+    function acceptRules() {
+      localStorage.setItem("bevTukRulesAccepted", "yes");
+      document.getElementById("rulesScreen").classList.remove("active");
+      document.getElementById("dashboard").classList.add("active");
+    }
+
+    function showPage(page, button) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(page).classList.add("active");
+
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      if (button) button.classList.add("active");
+      else {
+        document.querySelectorAll("nav button").forEach(b => {
+          if (b.textContent.toLowerCase().includes(page)) b.classList.add("active");
+        });
+      }
+    }
+
+    function updateDisplay() {
+      document.getElementById("balance").textContent = money(balance);
+      document.getElementById("totalDeposits").textContent = money(totalDeposits);
+      document.getElementById("totalCollected").textContent = money(totalCollected);
+    }
+
+    function addTransaction(type, amount, status) {
+      transactions.unshift({
+        type,
+        amount,
+        status,
+        date: new Date().toLocaleString()
+      });
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      if (!transactions.length) {
+        list.innerHTML = '<p class="empty">No transactions yet.</p>';
+        return;
+      }
+      list.innerHTML = transactions.map(t => `
+        <div class="history-item">
+          <div>
+            <strong>${t.type}</strong><br>
+            <small>${t.date}</small>
+          </div>
+          <div style="text-align:right">
+            <strong>${money(t.amount)}</strong><br>
+            <small>${t.status}</small>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function submitDeposit() {
+      const amount = Number(document.getElementById("depositAmount").value);
+      const phone = document.getElementById("depositPhone").value.trim();
+      const reference = document.getElementById("depositReference").value.trim();
+      const msg = document.getElementById("depositMessage");
+
+      if (!amount || amount < 10000 || !phone || !reference) {
+        msg.textContent = "Enter a valid amount (minimum UGX 10,000), phone and reference.";
+        return;
+      }
+      msg.textContent = "Demo request recorded locally. Payment is NOT verified.";
+      addTransaction("Deposit request", amount, "Pending demo");
+    }
+
+    function submitWithdrawal() {
+      const amount = Number(document.getElementById("withdrawAmount").value);
+      const phone = document.getElementById("withdrawPhone").value.trim();
+      const msg = document.getElementById("withdrawMessage");
+
+      if (!amount || amount <= 0 || !phone) {
+        msg.textContent = "Enter a valid amount and phone number.";
+        return;
+      }
+      if (amount > balance) {
+        msg.textContent = "Insufficient wallet balance.";
+        return;
+      }
+      msg.textContent = "Demo withdrawal request recorded. No money was sent.";
+      addTransaction("Withdrawal request", amount, "Pending demo");
+    }
+
+    function startTimer() {
+      if (timerStarted) return;
+      timerStarted = true;
+      document.getElementById("timerStatus").textContent = "Countdown running";
+    }
+
+    function updateTimer() {
+      if (!timerStarted || collectionReady) return;
+      secondsRemaining--;
+      if (secondsRemaining <= 0) {
+        secondsRemaining = 0;
+        collectionReady = true;
+        document.getElementById("collectBtn").disabled = false;
+        document.getElementById("timerStatus").textContent = "Collection time reached";
+      }
+      renderTimer();
+    }
+
+    function renderTimer() {
+      const mins = Math.floor(secondsRemaining / 60);
+      const secs = secondsRemaining % 60;
+      document.getElementById("timer").textContent =
+        String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function collectEarnings() {
+      if (!collectionReady) return;
+      alert("Demo only. Real collections require server-side verification and funded earnings.");
+      collectionReady = false;
+      secondsRemaining = 3600;
+      document.getElementById("collectBtn").disabled = true;
+      document.getElementById("timerStatus").textContent = "Next countdown";
+      renderTimer();
+    }
+
+    // auto-start timer after rules accepted (for demo)
+    if (localStorage.getItem("bevTukRulesAccepted") === "yes") {
+      document.getElementById("rulesScreen").classList.remove("active");
+      document.getElementById("dashboard").classList.add("active");
+      startTimer();
+    } else {
+      document.getElementById("dashboard").classList.remove("active");
+      document.getElementById("rulesScreen").classList.add("active");
+    }
+
+    // make sure dashboard also starts timer when accepted manually
+    const originalAccept = acceptRules;
+    acceptRules = function () {
+      originalAccept();
+      startTimer();
+    };
+
+    setInterval(updateTimer, 1000);
+    updateDisplay();
+    renderTimer();
+  </script>
+</body>
+  </html>
