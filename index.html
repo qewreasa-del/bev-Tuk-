@@ -685,6 +685,59 @@ button{cursor:pointer}
   .products{grid-template-columns:1fr}
   .quick-grid{grid-template-columns:repeat(3,1fr)}
 }
+  
+/* BEV TUK MEDIUM PACKAGE DESIGN */
+
+.products {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  padding:10px;
+}
+
+.product {
+  display:grid;
+  grid-template-columns:115px 1fr;
+  align-items:stretch;
+  border:1px solid #D9EAD9;
+  border-radius:13px;
+  overflow:hidden;
+  background:white;
+}
+
+.product img {
+  width:115px;
+  height:125px;
+  object-fit:cover;
+  background:#F1F7F1;
+}
+
+.product-info {
+  padding:10px;
+}
+
+.product h3 {
+  font-size:12px;
+  margin:2px 0 6px;
+}
+
+.product p {
+  font-size:10px;
+  margin-bottom:6px;
+}
+
+.product-price {
+  font-size:16px;
+  font-weight:800;
+}
+
+.buy-btn {
+  padding:8px;
+  font-size:10px;
+  margin-top:7px;
+  border-radius:8px;
+}
+
 </style>
 </head>
 
@@ -810,36 +863,83 @@ button{cursor:pointer}
         Our Electric Tuk-Tuks
       </div>
 
-      <div class="products" id="homeProducts">
+      
+<div class="products" id="homeProducts">
 
-        <article class="product">
-          <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=700&q=85" alt="Passenger electric tuk tuk">
-
-          <div class="product-info">
-            <h3>Passenger Tuk-Tuk</h3>
-            <p>5 Seater • Electric</p>
-            <div class="product-price">UGX 1,999,000</div>
-            <button class="buy-btn" onclick="selectProduct('Passenger Tuk-Tuk')">
-              Buy Now
-            </button>
-          </div>
-        </article>
-
-        <article class="product">
-          <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=700&q=85" alt="Cargo electric tuk tuk">
-
-          <div class="product-info">
-            <h3>Cargo Tuk-Tuk</h3>
-            <p>Electric • Goods transport</p>
-            <div class="product-price">UGX 2,499,000</div>
-            <button class="buy-btn" onclick="selectProduct('Cargo Tuk-Tuk')">
-              Buy Now
-            </button>
-          </div>
-        </article>
-
-      </div>
+  <article class="product">
+    <img src="bev-tuk.jpg" alt="BEV TUK electric tuk tuk">
+    <div class="product-info">
+      <h3>Starter Package</h3>
+      <p>BEV TUK • Electric Vehicle</p>
+      <div class="product-price">UGX 10,000</div>
+      <button class="buy-btn" onclick="selectProduct('Starter Package')">View Package</button>
     </div>
+  </article>
+
+  <article class="product">
+    <img src="bev-tuk.jpg" alt="BEV TUK electric tuk tuk">
+    <div class="product-info">
+      <h3>Basic Package</h3>
+      <p>BEV TUK • Electric Vehicle</p>
+      <div class="product-price">UGX 20,000</div>
+      <button class="buy-btn" onclick="selectProduct('Basic Package')">View Package</button>
+    </div>
+  </article>
+
+  <article class="product">
+    <img src="bev-tuk.jpg" alt="BEV TUK electric tuk tuk">
+    <div class="product-info">
+      <h3>Standard Package</h3>
+      <p>BEV TUK • Electric Vehicle</p>
+      <div class="product-price">UGX 30,000</div>
+      <button class="buy-btn" onclick="selectProduct('Standard Package')">View Package</button>
+    </div>
+  </article>
+
+  <article class="product">
+    <img src="bev-tuk.jpg" alt="BEV TUK electric tuk tuk">
+    <div class="product-info">
+      <h3>Pro Package</h3>
+      <p>BEV TUK • Electric Vehicle</p>
+      <div class="product-price">UGX 50,000</div>
+      <button class="buy-btn" onclick="selectProduct('Pro Package')">View Package</button>
+    </div>
+  </article>
+
+  <article class="product">
+    <img src="bev-tuk.jpg" alt="BEV TUK electric tuk tuk">
+    <div class="product-info">
+      <h3>Premium Package</h3>
+      <p>BEV TUK • Electric Vehicle</p>
+      <div class="product-price">UGX 100,000</div>
+      <button class="buy-btn" onclick="selectProduct('Premium Package')">View Package</button>
+    </div>
+  </article>
+
+  <article class="product">
+    <img src="bev-tuk.jpg" alt="BEV TUK electric tuk tuk">
+    <div class="product-info">
+      <h3>Business Package</h3>
+      <p>BEV TUK • Electric Vehicle</p>
+      <div class="product-price">UGX 200,000</div>
+      <button class="buy-btn" onclick="selectProduct('Business Package')">View Package</button>
+    </div>
+  </article>
+
+  <article class="product">
+    <img src="bev-tuk.jpg" alt="BEV TUK electric tuk tuk">
+    <div class="product-info">
+      <h3>Enterprise Package</h3>
+      <p>BEV TUK • Electric Vehicle</p>
+      <div class="product-price">UGX 300,000</div>
+      <button class="buy-btn" onclick="selectProduct('Enterprise Package')">View Package</button>
+    </div>
+  </article>
+
+</div>
+</div>
+
+    
 
     <!-- PACKAGES -->
 
