@@ -222,6 +222,43 @@ The displayed rate is illustrative, not guaranteed income. No payout or collecti
 <div id="historyList"><p class="empty">No deposits yet.</p></div>
 </div>
 </section>
+  
+<!-- ADMIN DASHBOARD -->
+<section id="admin" class="page">
+  <div class="welcome">
+    <h2>Admin Dashboard</h2>
+    <p>Manage BEV TUK members and deposits</p>
+  </div>
+
+  <div class="card">
+    <h3>Platform Overview</h3>
+    <div class="stats">
+      <div class="stat">
+        <span>Total Members</span>
+        <strong id="adminMembers">0</strong>
+      </div>
+      <div class="stat">
+        <span>Pending Deposits</span>
+        <strong id="adminPending">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Pending Deposit Requests</h3>
+    <div id="adminDepositList">
+      <p class="empty">Loading deposits...</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Registered Members</h3>
+    <div id="adminMemberList">
+      <p class="empty">Loading members...</p>
+    </div>
+  </div>
+</section>
+
 
 </div>
 </main>
@@ -231,6 +268,10 @@ The displayed rate is illustrative, not guaranteed income. No payout or collecti
 <button onclick="showPage('deposit',this)"><span>＋</span>Deposit</button>
 <button onclick="showPage('withdraw',this)"><span>－</span>Withdraw</button>
 <button onclick="showPage('history',this)"><span>▤</span>History</button>
+  <button id="adminNavButton" style="display:none"
+onclick="showPage('admin',this)">
+<span>⚙</span>Admin
+  </button>
 </nav>
 
 <script>
