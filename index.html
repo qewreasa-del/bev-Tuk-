@@ -1,1 +1,394 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEV TUK | Electric Mobility</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#070B14;
+  --panel:#111A29;
+  --panel2:#19263A;
+  --green:#A8F05A;
+  --purple:#9667FF;
+  --cyan:#5DE6F2;
+  --silver:#D7E0EA;
+  --gold:#E8C777;
+  --muted:#91A1B6;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#fff;
+  font-family:Inter,sans-serif;
+  padding-bottom:85px;
+}
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 16px;
+}
+.logo{
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.logo span{color:var(--green)}
+.header small{
+  display:block;
+  color:var(--cyan);
+  font-size:9px;
+  letter-spacing:2px;
+  margin-top:4px;
+}
+.avatar{
+  width:40px;height:40px;
+  border-radius:50%;
+  background:var(--panel2);
+  display:grid;place-items:center;
+  border:1px solid #43506B;
+}
+main{padding:0 15px}
+.welcome{margin:8px 0 16px}
+.welcome small{color:var(--muted);font-size:11px}
+.welcome h2{font-size:22px;margin:7px 0}
+
+/* HERO BACKGROUND */
+.hero{
+  background:
+  radial-gradient(ellipse at 85% 10%,#44306D 0%,transparent 42%),
+  linear-gradient(125deg,#101D2D,#10142B,#102C2E);
+  border:1px solid #35445B;
+  border-radius:19px;
+  padding:17px;
+  overflow:hidden;
+  margin-bottom:16px;
+}
+.hero-tag{
+  color:var(--green);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.hero h2{
+  font-size:25px;
+  line-height:1.25;
+  margin:10px 0 6px;
+}
+.hero p{
+  color:#BAC7D5;
+  font-size:12px;
+  line-height:1.6;
+  margin:0;
+}
+.hero img{
+  width:100%;
+  height:145px;
+  object-fit:cover;
+  border-radius:12px;
+  margin-top:13px;
+}
+.hero-label{
+  color:var(--cyan);
+  font-size:10px;
+  margin-top:10px;
+  font-weight:700;
+}
+
+/* BALANCE */
+.balance{
+  background:linear-gradient(120deg,#142B31,#18213A,#241A3A);
+  border:1px solid #46516B;
+  border-radius:16px;
+  padding:17px;
+}
+.balance small{color:#AAB9C8;font-size:11px}
+.balance h2{
+  color:var(--green);
+  font-size:27px;
+  margin:9px 0 15px;
+}
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.actions button{
+  padding:11px;
+  border:0;
+  border-radius:9px;
+  font-weight:800;
+  background:var(--green);
+  color:#101A15;
+  cursor:pointer;
+}
+.actions button:last-child{
+  background:#25364A;
+  color:white;
+  border:1px solid #46536A;
+}
+
+/* STATISTICS */
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:11px;
+  margin-top:13px;
+}
+.stat{
+  background:var(--panel);
+  border:1px solid #27364B;
+  padding:14px;
+  border-radius:13px;
+}
+.stat small{color:var(--muted);font-size:10px}
+.stat h3{
+  font-size:21px;
+  margin:8px 0 0;
+  color:var(--cyan);
+}
+
+/* PRODUCTS */
+.section-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:24px 0 13px;
+}
+.section-heading h3{font-size:17px;margin:0}
+.section-heading span{color:var(--green);font-size:10px}
+
+.products{
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+.product{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  background:linear-gradient(110deg,#141D2C,#171A32,#10262D);
+  border:1px solid #344158;
+  border-radius:13px;
+  padding:9px;
+  min-height:108px;
+}
+.product img{
+  width:112px;
+  height:88px;
+  object-fit:cover;
+  border-radius:9px;
+  flex-shrink:0;
+  background:#1C2A3A;
+}
+.product-info{flex:1;min-width:0}
+.product-info h4{
+  font-size:12px;
+  margin:0 0 7px;
+  color:#fff;
+}
+.product-info p{
+  font-size:10px;
+  margin:4px 0;
+  color:var(--muted);
+}
+.product-price{color:var(--gold);font-weight:800}
+.product-profit{color:var(--green);font-weight:700}
+.collect{
+  background:linear-gradient(100deg,var(--purple),#5E8EFF);
+  border:0;
+  color:#fff;
+  border-radius:7px;
+  padding:8px 12px;
+  margin-top:6px;
+  font-size:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:fixed;
+  left:0;bottom:0;
+  width:100%;
+  background:#0D1421;
+  border-top:1px solid #344158;
+  display:flex;
+  justify-content:space-around;
+  padding:11px 2px 13px;
+  z-index:1000;
+}
+.bottom-nav a{
+  text-decoration:none;
+  color:#A4B2C4;
+  font-size:9px;
+  text-align:center;
+  flex:1;
+}
+.bottom-nav a span{
+  display:block;
+  font-size:19px;
+  margin-bottom:4px;
+}
+.bottom-nav a.active{color:var(--green)}
+
+@media(min-width:650px){
+  main{max-width:650px;margin:auto}
+  .header{max-width:650px;margin:auto}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div>
+    <div class="logo">BEV <span>TUK ⚡</span></div>
+    <small>ELECTRIC MOBILITY</small>
+  </div>
+  <div class="avatar">♙</div>
+</header>
+
+<main>
+
+  <div class="welcome">
+    <small>MEMBER DASHBOARD</small>
+    <h2>Welcome Back!</h2>
+  </div>
+
+  <section class="hero">
+    <div class="hero-tag">THE FUTURE IS ELECTRIC</div>
+    <h2>Drive A Smarter Future.</h2>
+    <p>Explore modern electric mobility and discover the BEV TUK collection.</p>
+    <img
+      src="https://images.unsplash.com/photo-1551830820-330a71b99659?w=900"
+      alt="Electric mobility">
+    <div class="hero-label">⚡ SMART • CLEAN • ELECTRIC</div>
+  </section>
+
+  <section class="balance">
+    <small>AVAILABLE WALLET BALANCE</small>
+    <h2>UGX 0</h2>
+    <div class="actions">
+      <button onclick="showPage('deposit')">＋ DEPOSIT</button>
+      <button onclick="showPage('withdraw')">↑ WITHDRAW</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <small>MY PURCHASES</small>
+      <h3 id="purchaseCount">0</h3>
+    </div>
+    <div class="stat">
+      <small>AVAILABLE PRODUCTS</small>
+      <h3>10</h3>
+    </div>
+  </section>
+
+  <div class="section-heading">
+    <h3>Electric Collection ⚡</h3>
+    <span>10 PRODUCTS</span>
+  </div>
+
+  <div class="products" id="productList"></div>
+
+</main>
+
+<nav class="bottom-nav">
+  <a href="#" class="active" onclick="showPage('home');return false">
+    <span>⌂</span>Home
+  </a>
+  <a href="#" onclick="showPage('deposit');return false">
+    <span>＋</span>Deposit
+  </a>
+  <a href="#" onclick="showPage('withdraw');return false">
+    <span>⇧</span>Withdraw
+  </a>
+  <a href="#" onclick="showPage('mypurchase');return false">
+    <span>▣</span>My Purchase
+  </a>
+  <a href="#" onclick="showPage('account');return false">
+    <span>♙</span>Account
+  </a>
+</nav>
+
+<script>
+const products=[
+ {name:"City Mini Tuk",price:3000,profit:300},
+ {name:"Eco Ride Tuk",price:5000,profit:500},
+ {name:"Urban Electric",price:7000,profit:700},
+ {name:"Smart Cargo Tuk",price:10000,profit:1000},
+ {name:"City Rider Plus",price:20000,profit:2000},
+ {name:"Green Mobility",price:30000,profit:3000},
+ {name:"Power Tuk Pro",price:50000,profit:5000},
+ {name:"Electric Cruiser",price:100000,profit:10000},
+ {name:"Premium Tuk",price:200000,profit:20000},
+ {name:"Executive Tuk",price:300000,profit:30000}
+];
+
+const vehicleImages=[
+ "https://images.unsplash.com/photo-1551830820-330a71b99659?w=500",
+ "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=500",
+ "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=500",
+ "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=500"
+];
+
+const list=document.getElementById("productList");
+
+products.forEach((p,i)=>{
+ const card=document.createElement("div");
+ card.className="product";
+
+ const img=document.createElement("img");
+ img.src=vehicleImages[i%vehicleImages.length];
+ img.alt=p.name;
+
+ const info=document.createElement("div");
+ info.className="product-info";
+
+ const name=document.createElement("h4");
+ name.textContent=p.name;
+
+ const price=document.createElement("p");
+ price.innerHTML='Price: <span class="product-price">UGX '+
+ p.price.toLocaleString()+'</span>';
+
+ const profit=document.createElement("p");
+ profit.className="product-profit";
+ profit.textContent="Sample daily profit: UGX "+
+ p.profit.toLocaleString();
+
+ const btn=document.createElement("button");
+ btn.className="collect";
+ btn.textContent="COLLECT";
+ btn.onclick=()=>selectProduct(p.name,p.price);
+
+ info.append(name,price,profit,btn);
+ card.append(img,info);
+ list.appendChild(card);
+});
+
+function selectProduct(name,price){
+ if(typeof showPage==="function"){
+   showPage("mypurchase");
+   const selected=document.getElementById("selectedProduct");
+   if(selected){
+     selected.textContent="Selected: "+name+
+       " | UGX "+price.toLocaleString();
+   }
+ }else{
+   alert("Selected: "+name+
+     ". Connect this button to your purchase system.");
+ }
+}
+</script>
+
+</body>
+</html>
+
