@@ -996,6 +996,7 @@ function escapeHTML(value){
 }
 
 
+
 function showPage(page,button){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById(page).classList.add("active");
@@ -1009,7 +1010,8 @@ function showPage(page,button){
   }
 
   if(page==="admin") loadAdminData();
-if(page==="withdraw") loadWithdrawals();
+  if(page==="withdraw") loadWithdrawals();
+}
 
 
 function collectEarnings(){
