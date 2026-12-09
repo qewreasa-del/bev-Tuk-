@@ -1304,17 +1304,40 @@ async function loadReferralPage(){
     :'<p class="empty">No commissions yet.</p>';
 }
 
+
 async function copyReferralLink(){
 
   const link=document.getElementById("myReferralLink").textContent;
 
+  if(!link){
+    showBevModal(
+      "error",
+      "Link Unavailable",
+      "Your referral link is not ready. Please try again."
+    );
+    return;
+  }
+
   try{
     await navigator.clipboard.writeText(link);
-    alert("Referral link copied!");
+
+    showBevModal(
+      "success",
+      "Referral Link Copied!",
+      "Your referral link has been copied successfully. Share it with your friends."
+    );
+
   }catch(error){
-    alert("Please copy your referral link manually.");
+
+    showBevModal(
+      "error",
+      "Unable to Copy",
+      "Please copy your referral link manually."
+    );
+
   }
 }
+
 
 // ==================================
 // WALLET
@@ -1350,14 +1373,30 @@ function normalizePhone(phone){
   return phone.replace(/\D/g,"");
 }
   
+
 async function copyPaymentNumber(number){
+
   try{
+
     await navigator.clipboard.writeText(number);
-    alert("Payment number copied successfully!");
+
+    showBevModal(
+      "success",
+      "Number Copied!",
+      "The BEV TUK payment number has been copied successfully."
+    );
+
   }catch(error){
-    alert("Please copy manually: "+number);
+
+    showBevModal(
+      "error",
+      "Copy Failed",
+      "Please copy this number manually: "+number
+    );
+
   }
 }
+
 
 
 function loginEmail(phone){
