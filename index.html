@@ -474,6 +474,154 @@ cursor:pointer;
   line-height:1.7;
   margin-top:14px;
 }
+  
+
+/* =================================
+   BEV TUK PREMIUM NOTIFICATIONS
+================================= */
+
+.bev-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: rgba(2, 8, 18, .82);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.bev-modal-overlay.show {
+  display: flex;
+  animation: bevFadeIn .25s ease;
+}
+
+.bev-modal {
+  width: 100%;
+  max-width: 370px;
+  padding: 27px 22px;
+  border-radius: 25px;
+  text-align: center;
+  background: linear-gradient(145deg, #192D46, #091629);
+  border: 1px solid #36D9F566;
+  box-shadow: 0 20px 70px #000B;
+  animation: bevModalIn .3s ease;
+}
+
+.bev-modal-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 17px;
+  font-size: 37px;
+  background: #123F35;
+  border: 1px solid #31E6A077;
+  color: #31E6A0;
+}
+
+.bev-modal.error .bev-modal-icon {
+  background: #46202B;
+  border-color: #FF777766;
+  color: #FF7777;
+}
+
+.bev-modal h2 {
+  color: #F4F8FF;
+  font-size: 21px;
+  margin-bottom: 9px;
+}
+
+.bev-modal-description {
+  color: #91A4BD;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 18px;
+}
+
+.bev-modal-amount {
+  background: linear-gradient(135deg, #123C3B, #102B39);
+  border: 1px solid #31E6A055;
+  border-radius: 16px;
+  padding: 17px 10px;
+  margin-bottom: 12px;
+}
+
+.bev-modal-amount small {
+  display: block;
+  color: #A9BED9;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.bev-modal-amount strong {
+  display: block;
+  color: #31E6A0;
+  font-size: 28px;
+  margin-top: 8px;
+}
+
+.bev-modal-balance {
+  background: #091426;
+  border: 1px solid #294765;
+  padding: 14px;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+
+.bev-modal-balance small {
+  color: #91A4BD;
+  font-size: 10px;
+  display: block;
+}
+
+.bev-modal-balance strong {
+  display: block;
+  color: #36D9F5;
+  font-size: 20px;
+  margin-top: 6px;
+}
+
+.bev-modal-button {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #36D9F5, #31E6A0);
+  color: #061322;
+  font-weight: 900;
+  border: none;
+}
+
+.bev-modal.error .bev-modal-button {
+  background: #FF7777;
+}
+
+.bev-modal-footer {
+  color: #607D9B;
+  font-size: 10px;
+  margin-top: 16px;
+  letter-spacing: 1px;
+}
+
+@keyframes bevFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bevModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 
 
 
@@ -942,6 +1090,41 @@ Minimum withdrawal is UGX 5,000. Requests are subject to administrator review an
 </button>
 
 </nav>
+  
+<!-- PREMIUM BEV TUK NOTIFICATION -->
+<div id="bevModalOverlay" class="bev-modal-overlay">
+
+  <div class="bev-modal" id="bevModal">
+
+    <div class="bev-modal-icon" id="bevModalIcon">✓</div>
+
+    <h2 id="bevModalTitle">Collection Successful!</h2>
+
+    <p class="bev-modal-description" id="bevModalDescription">
+      Your hourly earnings have been added successfully.
+    </p>
+
+    <div class="bev-modal-amount" id="bevModalAmountBox">
+      <small>TOTAL CREDITED</small>
+      <strong id="bevModalAmount">UGX 500</strong>
+    </div>
+
+    <div class="bev-modal-balance" id="bevModalBalanceBox">
+      <small>UPDATED WALLET BALANCE</small>
+      <strong id="bevModalBalance">UGX 16,000</strong>
+    </div>
+
+    <button class="bev-modal-button" onclick="closeBevModal()">
+      CONTINUE
+    </button>
+
+    <div class="bev-modal-footer">
+      BEV TUK · SMART DIGITAL PLATFORM
+    </div>
+
+  </div>
+</div>
+
   
 <!-- BEV TUK RULES POPUP -->
 <div id="rulesOverlay" class="rules-overlay">
@@ -2347,6 +2530,52 @@ async function showPage(page,button){
     behavior:"smooth"
   });
 }
+  
+// ==================================
+// PREMIUM BEV TUK NOTIFICATIONS
+// ==================================
+
+function showBevModal(type, title, description, amount = null, balance = null) {
+
+  const overlay = document.getElementById("bevModalOverlay");
+  const modal = document.getElementById("bevModal");
+
+  modal.classList.toggle("error", type === "error");
+
+  document.getElementById("bevModalIcon").textContent =
+    type === "error" ? "!" : "✓";
+
+  document.getElementById("bevModalTitle").textContent = title;
+
+  document.getElementById("bevModalDescription").textContent =
+    description;
+
+  const amountBox = document.getElementById("bevModalAmountBox");
+  const balanceBox = document.getElementById("bevModalBalanceBox");
+
+  if (amount !== null) {
+    amountBox.style.display = "block";
+    document.getElementById("bevModalAmount").textContent =
+      "UGX " + Number(amount).toLocaleString();
+  } else {
+    amountBox.style.display = "none";
+  }
+
+  if (balance !== null) {
+    balanceBox.style.display = "block";
+    document.getElementById("bevModalBalance").textContent =
+      "UGX " + Number(balance).toLocaleString();
+  } else {
+    balanceBox.style.display = "none";
+  }
+
+  overlay.classList.add("show");
+}
+
+function closeBevModal() {
+  document.getElementById("bevModalOverlay").classList.remove("show");
+}
+
 
 // ==================================
 // COLLECT EARNINGS
@@ -2394,17 +2623,21 @@ async function collectEarnings(){
       currentProfile.activation_started_at
     );
 
-    alert(
-      "COLLECTION SUCCESSFUL!\n\n"+
-      "Total credited: UGX "+
-      amount.toLocaleString()+"\n\n"+
-      "Updated wallet: UGX "+
-      currentWalletBalance.toLocaleString()
-    );
+    showBevModal(
+  "success",
+  "Collection Successful!",
+  "Your hourly earnings have been added to your wallet successfully.",
+  amount,
+  currentWalletBalance
+);
 
   }catch(error){
 
-    alert("Collection failed: "+error.message);
+    showBevModal(
+  "error",
+  "Collection Failed",
+  error.message
+);
 
   }finally{
 
